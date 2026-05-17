@@ -2,23 +2,13 @@
 
 > **AtomQuest Hackathon 1.0** — Goal Setting & Tracking System with Shared KPIs, Analytics, Escalation, and Backend-Ready Architecture
 
-## What's New in v2
 
-| Feature | Section | Status |
-|---------|---------|--------|
-| Shared / Pushed KPI Goals | §5 (Bonus) | ✅ Full |
-| Analytics: QoQ, Heatmap, Distribution, Mgr Effectiveness | §5.4 | ✅ Full |
-| Escalation Engine (rule-based, log, simulate) | §5.3 | ✅ Full |
-| Microsoft Teams + Adaptive Cards | §5.2 | ✅ Simulated |
-| Microsoft Entra ID SSO | §5.1 | ✅ Simulated |
-| Backend Abstraction Layer (Supabase / Firebase / Appwrite) | — | ✅ Stubs wired |
-| Notification Panel + Deep Links | §5.2 | ✅ Full |
-
----
 
 ## Live Demo
 
-Open `public/index.html` in any modern browser — **zero build step**.
+Open `(https://atomquesthackathon.netlify.app/)` in any modern browser — no build step required.
+---
+
 
 ```bash
 # Clone and open
@@ -32,6 +22,23 @@ npx serve public/
 ```
 
 ---
+
+## Features
+
+| Role | Capabilities |
+|------|-------------|
+| **Employee** | Create goal sheets (up to 8 goals), submit for approval, log quarterly check-ins, track scores |
+| **Manager (L1)** | Review & approve/return goal sheets, edit targets inline, add check-in comments |
+| **Admin / HR** | Org overview, CSV export, audit log, unlock approved sheets |
+
+### Goal Engine
+- **4 UoM types**: Numeric Higher-is-Better, Numeric Lower-is-Better, Date/Timeline, Zero-based
+- **Weighted scoring**: Each goal carries a weightage (min 10%); total must equal 100%
+- **Quarterly check-ins**: Q1–Q4 actuals tracked with computed achievement scores (capped at 150%)
+- **Status workflow**: `draft → submitted → approved` (with `returned` path)
+
+---
+
 
 ## Project Structure
 
@@ -95,7 +102,7 @@ SharedKPI {
 
 ---
 
-## Backend Integration (Choose One)
+## Backend Integration 
 
 See `docs/BACKEND_SETUP.md` for full setup guide.
 
@@ -170,29 +177,17 @@ client.subscribe(`databases.*.collections.shared_kpis.documents`, syncKpiActuals
 
 | Layer | Technology | Cost |
 |-------|-----------|------|
-| Frontend | Vanilla JS SPA, DM Sans, JetBrains Mono | ₹0 |
-| Hosting | GitHub Pages / Netlify Free / Vercel Free | ₹0 |
-| Database | Supabase (PostgreSQL + RLS + Realtime) | ₹0 free |
-| Auth | Microsoft Entra ID (Azure AD OAuth) | ₹0 free |
-| Teams | Azure Bot Service F0 | ₹0 dev |
-| Email | SendGrid (100/day free) | ₹0 dev |
-| **MVP Total** | | **≈ ₹0/mo** |
-| At 1K users | Supabase Pro | ~₹3K/mo |
+| Frontend | Vanilla JS SPA, DM Sans, JetBrains Mono | 
+| Hosting | GitHub Pages / Netlify Free / Vercel Free | 
+| Database | Supabase (PostgreSQL + RLS + Realtime) | 
+| Auth | Microsoft Entra ID (Azure AD OAuth) | 
+| Teams | Azure Bot Service F0 | 
+| Email | SendGrid |
 
 > No microservices. No Kubernetes. No complex infra. Single-repo. Serverless-first.
 
 ---
 
-## Deployment
-
-```yaml
-# .github/workflows/deploy.yml
-# Push to main → auto-deploy to GitHub Pages
-```
-
-Enable: Settings → Pages → Source: GitHub Actions
-
----
 
 ## Evaluation Criteria Coverage
 
@@ -202,8 +197,8 @@ Enable: Settings → Pages → Source: GitHub Actions
 | **2 BRD adherence** | All Phase 1 & 2 requirements; validations (wt=100%, max 8, min 10%) enforced |
 | **3 User friendliness** | Role-based UX, helpful toasts, empty states, inline editing, logical workflows |
 | **4 Absence of bugs** | Immutable seed data, state cloning, edge-case guards throughout |
-| **5 Good-to-have features** | §5.1 Entra SSO, §5.2 Teams+Email, §5.3 Escalation, §5.4 Analytics + Shared Goals |
-| **6 Cost optimisation** | GitHub Pages + Supabase free = ₹0/mo MVP; serverless-first; no infra overhead |
+| **5 Good-to-have features** | 1)5.1 Entra SSO, 2)5.2 Teams+Email, 3)5.3 Escalation, 4)5.4 Analytics + Shared Goals |
+| **6 Cost optimisation** | Supabase free ; serverless-first; no infra overhead |
 
 ---
 
