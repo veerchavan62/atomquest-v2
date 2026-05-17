@@ -1,0 +1,2489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>GoalQuest Portal — Enhanced</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#060b14;--surface:#0e1624;--card:#131d2e;--border:#1e2d45;--border2:#253650;
+  --text:#e2eaf5;--muted:#6b849e;--faint:#1a2840;
+  --green:#18d98b;--green-dim:#0f8a57;--amber:#f59e0b;--blue:#3b82f6;
+  --red:#ef4444;--purple:#a78bfa;--teal:#06b6d4;--pink:#ec4899;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px}
+a{color:inherit;text-decoration:none}
+button{cursor:pointer;border:none;outline:none;font-family:'DM Sans',sans-serif}
+input,select,textarea{font-family:'DM Sans',sans-serif;color:var(--text)}
+input::placeholder,textarea::placeholder{color:var(--muted)}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+
+/* ── Layout ── */
+.app{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:228px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{background:rgba(6,11,20,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:10px 24px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+.content{flex:1;overflow-y:auto;padding:24px}
+.inner{max-width:960px;margin:0 auto}
+
+/* ── Sidebar ── */
+.logo{padding:18px 16px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.logo-icon{width:32px;height:32px;border-radius:8px;background:var(--green);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;color:#000;flex-shrink:0}
+.logo-text{font-weight:700;font-size:14px;color:var(--text)}
+.logo-sub{font-size:10px;color:var(--muted);margin-top:1px}
+.nav{flex:1;padding:10px 8px;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
+.nav-section{font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);padding:8px 12px 4px;margin-top:4px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;color:var(--muted);transition:all .15s;border:1px solid transparent}
+.nav-item:hover{color:var(--text);background:var(--faint)}
+.nav-item.active{color:var(--green);background:rgba(24,217,139,.08);border-color:rgba(24,217,139,.15)}
+.nav-item .ni{font-size:15px;width:18px;text-align:center;flex-shrink:0}
+.sidebar-footer{padding:10px 8px;border-top:1px solid var(--border)}
+.user-chip{padding:8px 12px;display:flex;align-items:center;gap:8px}
+.avatar{width:30px;height:30px;border-radius:50%;background:var(--faint);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--green);flex-shrink:0}
+.avatar.sm{width:26px;height:26px;font-size:9px}
+.avatar.lg{width:36px;height:36px;font-size:12px}
+.avatar.mgr{color:var(--amber)}
+.avatar.adm{color:var(--purple)}
+.btn-signout{width:100%;display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;background:none;color:var(--muted);font-size:12px;transition:all .15s}
+.btn-signout:hover{color:var(--red);background:rgba(239,68,68,.08)}
+
+/* ── Topbar ── */
+.topbar-left{font-size:11px;color:var(--muted)}
+.topbar-left span{color:var(--text);font-weight:600}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.role-pill{font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;background:rgba(24,217,139,.1);color:var(--green);border:1px solid rgba(24,217,139,.2)}
+.role-pill.mgr{background:rgba(245,158,11,.1);color:var(--amber);border-color:rgba(245,158,11,.2)}
+.role-pill.adm{background:rgba(167,139,250,.1);color:var(--purple);border-color:rgba(167,139,250,.2)}
+.notif-bell{position:relative;cursor:pointer;padding:6px;border-radius:8px;transition:background .15s}
+.notif-bell:hover{background:var(--faint)}
+.notif-dot{position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:var(--red);border:2px solid var(--bg)}
+
+/* ── Cards ── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px}
+.stat-label{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:4px}
+.stat-value{font-size:28px;font-weight:700;font-family:'JetBrains Mono',monospace;line-height:1}
+.stat-sub{font-size:11px;color:var(--muted);margin-top:4px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+
+/* ── Badges ── */
+.badge{display:inline-flex;align-items:center;font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px;white-space:nowrap}
+.badge.green{background:rgba(24,217,139,.12);color:var(--green);border:1px solid rgba(24,217,139,.25)}
+.badge.amber{background:rgba(245,158,11,.12);color:var(--amber);border:1px solid rgba(245,158,11,.25)}
+.badge.red{background:rgba(239,68,68,.12);color:var(--red);border:1px solid rgba(239,68,68,.25)}
+.badge.blue{background:rgba(59,130,246,.12);color:var(--blue);border:1px solid rgba(59,130,246,.25)}
+.badge.slate{background:rgba(107,132,158,.1);color:var(--muted);border:1px solid rgba(107,132,158,.2)}
+.badge.purple{background:rgba(167,139,250,.12);color:var(--purple);border:1px solid rgba(167,139,250,.25)}
+.badge.teal{background:rgba(6,182,212,.12);color:var(--teal);border:1px solid rgba(6,182,212,.25)}
+
+/* ── Progress ── */
+.pbar-wrap{background:rgba(255,255,255,.06);border-radius:99px;overflow:hidden;height:5px}
+.pbar{height:100%;border-radius:99px;transition:width .4s}
+
+/* ── Buttons ── */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:600;transition:all .15s;cursor:pointer;border:none}
+.btn.primary{background:var(--green);color:#000}
+.btn.primary:hover{background:#21f5a0}
+.btn.primary:disabled{opacity:.4;cursor:not-allowed}
+.btn.secondary{background:var(--faint);color:var(--text);border:1px solid var(--border2)}
+.btn.secondary:hover{border-color:var(--muted)}
+.btn.danger{background:rgba(239,68,68,.1);color:var(--red);border:1px solid rgba(239,68,68,.2)}
+.btn.danger:hover{background:rgba(239,68,68,.2)}
+.btn.ghost{background:none;color:var(--muted)}
+.btn.ghost:hover{color:var(--text);background:var(--faint)}
+.btn.amber-btn{background:rgba(245,158,11,.15);color:var(--amber);border:1px solid rgba(245,158,11,.3)}
+.btn.amber-btn:hover{background:rgba(245,158,11,.25)}
+.btn.blue-btn{background:rgba(59,130,246,.15);color:var(--blue);border:1px solid rgba(59,130,246,.3)}
+.btn.blue-btn:hover{background:rgba(59,130,246,.25)}
+.btn.teams-btn{background:rgba(100,100,255,.15);color:#7b86ff;border:1px solid rgba(100,100,255,.3)}
+.btn.teams-btn:hover{background:rgba(100,100,255,.25)}
+.btn.sm{padding:5px 12px;font-size:12px}
+.btn.xs{padding:3px 10px;font-size:11px}
+
+/* ── Form ── */
+.field{margin-bottom:14px}
+.field label{display:block;font-size:11px;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.05em}
+.field input,.field select,.field textarea{width:100%;background:rgba(255,255,255,.04);border:1px solid var(--border2);border-radius:8px;padding:8px 12px;font-size:13px;color:var(--text);transition:border .15s;outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--green)}
+.field select{cursor:pointer;background:var(--card)}
+.field select option{background:var(--card)}
+.field textarea{resize:vertical;min-height:60px}
+.form-grid{display:grid;gap:14px}
+.form-grid.cols-2{grid-template-columns:1fr 1fr}
+.form-grid.cols-3{grid-template-columns:1fr 1fr 1fr}
+.span-2{grid-column:span 2}
+
+/* ── Table ── */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{padding:8px 12px;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;border-bottom:1px solid var(--border)}
+td{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.04);font-size:12px;color:var(--text)}
+tr:hover td{background:rgba(255,255,255,.02)}
+.mono{font-family:'JetBrains Mono',monospace;font-size:11px}
+
+/* ── Misc ── */
+.page-title{font-size:22px;font-weight:700;color:var(--text);margin-bottom:4px}
+.page-sub{font-size:13px;color:var(--muted);margin-bottom:20px}
+.section-title{font-size:14px;font-weight:600;color:var(--text);margin-bottom:14px}
+.divider{border:none;border-top:1px solid var(--border);margin:16px 0}
+.row-between{display:flex;justify-content:space-between;align-items:center}
+.row-start{display:flex;align-items:center;gap:10px}
+.gap-2{display:flex;gap:8px}
+.gap-1{display:flex;gap:4px}
+.stack{display:flex;flex-direction:column;gap:12px}
+.stack-sm{display:flex;flex-direction:column;gap:8px}
+.goal-row{background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:10px;padding:14px}
+.goal-row:hover{border-color:var(--border2)}
+.q-tab{padding:6px 14px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:none;color:var(--muted);transition:all .15s}
+.q-tab.active{background:var(--green);color:#000;border-color:var(--green)}
+.q-tab:hover:not(.active){color:var(--text);border-color:var(--border2)}
+.emp-tab{padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:none;color:var(--muted);transition:all .15s}
+.emp-tab.active{background:rgba(24,217,139,.1);color:var(--green);border-color:rgba(24,217,139,.3)}
+.emp-tab:hover:not(.active){color:var(--text)}
+.alert{padding:12px 16px;border-radius:10px;font-size:13px;font-weight:500}
+.alert.warn{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.25);color:var(--amber)}
+.alert.success{background:rgba(24,217,139,.08);border:1px solid rgba(24,217,139,.2);color:var(--green)}
+.alert.info{background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.2);color:var(--blue)}
+.alert.danger{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);color:var(--red)}
+.score-good{color:var(--green)}
+.score-ok{color:var(--amber)}
+.score-bad{color:var(--red)}
+.score-na{color:var(--muted)}
+.tag{display:inline-flex;align-items:center;font-size:10px;color:var(--muted);background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:6px;padding:2px 8px}
+.dashed-add{width:100%;padding:12px;border:2px dashed var(--border);border-radius:10px;background:none;color:var(--muted);font-size:13px;font-weight:500;transition:all .15s;cursor:pointer}
+.dashed-add:hover{border-color:rgba(24,217,139,.4);color:var(--green)}
+.empty-state{text-align:center;padding:60px 20px;color:var(--muted)}
+.empty-icon{font-size:40px;margin-bottom:12px}
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--bg)}
+.login-inner{width:100%;max-width:960px}
+.login-header{text-align:center;margin-bottom:36px}
+.role-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.role-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px}
+.role-icon{font-size:28px;margin-bottom:10px}
+.role-title{font-size:15px;font-weight:700;color:var(--text);margin-bottom:4px}
+.role-desc{font-size:11px;color:var(--muted);margin-bottom:16px;line-height:1.5}
+.user-btn{width:100%;display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;background:rgba(255,255,255,.04);border:1px solid var(--border);cursor:pointer;transition:all .15s;margin-bottom:6px}
+.user-btn:hover{background:rgba(24,217,139,.08);border-color:rgba(24,217,139,.3)}
+.user-btn .name{font-size:13px;font-weight:600;color:var(--text);text-align:left}
+.user-btn .dept{font-size:10px;color:var(--muted);text-align:left}
+.cycle-info{margin-top:24px;padding:12px 20px;background:var(--card);border:1px solid var(--border);border-radius:10px;text-align:center;font-size:11px;color:var(--muted)}
+.audit-row{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:10px;margin-bottom:8px;transition:border .15s}
+.audit-row:hover{border-color:var(--border2)}
+.audit-ts{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);white-space:nowrap;flex-shrink:0;padding-top:2px}
+.checkin-score{text-align:right;flex-shrink:0;min-width:60px}
+.locked-chip{display:inline-flex;align-items:center;gap:4px;font-size:10px;color:var(--muted);background:var(--faint);border:1px solid var(--border);border-radius:6px;padding:2px 8px}
+.inline-edit-btn{padding:4px 10px;border-radius:6px;font-size:11px;font-weight:600;background:none;color:var(--muted);border:1px solid var(--border);cursor:pointer;transition:all .15s}
+.inline-edit-btn:hover{color:var(--text);border-color:var(--border2)}
+.mgr-comment{padding:8px 12px;background:rgba(59,130,246,.06);border:1px solid rgba(59,130,246,.15);border-radius:8px;font-size:11px;color:var(--blue);margin-top:8px}
+
+/* ── Notification Panel ── */
+.notif-panel{position:fixed;top:52px;right:16px;width:360px;background:var(--surface);border:1px solid var(--border2);border-radius:14px;z-index:1000;box-shadow:0 20px 60px rgba(0,0,0,.6);overflow:hidden;animation:slideDown .2s ease}
+@keyframes slideDown{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+.notif-header{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.notif-item{padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.04);display:flex;gap:10px;cursor:pointer;transition:background .12s}
+.notif-item:hover{background:rgba(255,255,255,.03)}
+.notif-item.unread{background:rgba(59,130,246,.05);border-left:3px solid var(--blue)}
+.notif-item.teams{border-left-color:#6264a7}
+.notif-icon{font-size:18px;flex-shrink:0;margin-top:2px}
+.notif-body{flex:1;min-width:0}
+.notif-title{font-size:12px;font-weight:600;color:var(--text);margin-bottom:2px}
+.notif-desc{font-size:11px;color:var(--muted);line-height:1.4}
+.notif-time{font-size:10px;color:var(--muted);margin-top:4px;font-family:'JetBrains Mono',monospace}
+.notif-actions{display:flex;gap:6px;margin-top:6px}
+
+/* ── Analytics Charts ── */
+.chart-bar-wrap{display:flex;flex-direction:column;gap:10px}
+.chart-bar-row{display:flex;align-items:center;gap:10px}
+.chart-bar-label{font-size:11px;color:var(--muted);width:140px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chart-bar-track{flex:1;background:rgba(255,255,255,.06);border-radius:99px;height:8px;overflow:hidden}
+.chart-bar-fill{height:100%;border-radius:99px;transition:width .6s cubic-bezier(.4,0,.2,1)}
+.chart-bar-val{font-size:11px;font-weight:700;font-family:'JetBrains Mono',monospace;width:44px;text-align:right;flex-shrink:0}
+.heatmap-grid{display:grid;gap:4px}
+.heatmap-cell{border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;font-family:'JetBrains Mono',monospace;aspect-ratio:1;transition:transform .15s}
+.heatmap-cell:hover{transform:scale(1.15)}
+.sparkline{display:flex;align-items:flex-end;gap:3px;height:40px}
+.spark-bar{border-radius:2px 2px 0 0;flex:1;min-width:6px;transition:height .4s}
+
+/* ── Escalation ── */
+.esc-rule{background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:10px}
+.esc-chain{display:flex;align-items:center;gap:0;margin-top:10px;flex-wrap:wrap}
+.esc-step{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:11px}
+.esc-arrow{color:var(--muted);font-size:14px;margin:0 4px}
+.esc-log-row{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;background:rgba(239,68,68,.04);border:1px solid rgba(239,68,68,.12);border-radius:8px;margin-bottom:8px}
+
+/* ── Entra ID ── */
+.entra-banner{background:linear-gradient(135deg,rgba(0,120,212,.15),rgba(100,100,255,.08));border:1px solid rgba(0,120,212,.3);border-radius:12px;padding:16px 20px;margin-bottom:20px;display:flex;align-items:center;gap:14px}
+.entra-logo{font-size:24px}
+.ms-btn{display:inline-flex;align-items:center;gap:10px;padding:10px 20px;border-radius:8px;background:#fff;color:#1f1f1f;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:opacity .15s}
+.ms-btn:hover{opacity:.9}
+.ms-btn svg{width:18px;height:18px}
+.sso-tag{font-size:9px;font-weight:700;padding:2px 6px;border-radius:4px;background:rgba(0,120,212,.2);color:#5da8f8;border:1px solid rgba(0,120,212,.3);text-transform:uppercase;letter-spacing:.06em}
+
+/* ── Teams Card ── */
+.teams-card{background:linear-gradient(135deg,rgba(98,100,167,.12),rgba(98,100,167,.04));border:1px solid rgba(98,100,167,.3);border-radius:12px;padding:16px}
+.teams-card-header{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.teams-icon{font-size:20px}
+.teams-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+
+/* ── Toast ── */
+#toast-container{position:fixed;top:16px;right:16px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.toast-item{padding:10px 18px;border-radius:10px;font-size:13px;font-weight:600;animation:toastIn .25s ease;display:flex;align-items:center;gap:8px}
+.toast-item.success{background:rgba(24,217,139,.15);border:1px solid rgba(24,217,139,.3);color:var(--green)}
+.toast-item.warn{background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.3);color:var(--amber)}
+.toast-item.info{background:rgba(59,130,246,.15);border:1px solid rgba(59,130,246,.3);color:var(--blue)}
+.toast-item.teams{background:rgba(98,100,167,.2);border:1px solid rgba(98,100,167,.4);color:#9b9dff}
+@keyframes toastIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+
+
+/* ── Shared Goals ── */
+.shared-goal-banner{display:flex;align-items:center;gap:8px;padding:8px 12px;background:linear-gradient(90deg,rgba(59,130,246,.1),rgba(167,139,250,.06));border:1px solid rgba(59,130,246,.25);border-radius:8px;margin-bottom:8px;font-size:11px;color:var(--blue)}
+.shared-badge{display:inline-flex;align-items:center;gap:4px;font-size:9px;font-weight:700;padding:2px 7px;border-radius:20px;background:rgba(59,130,246,.15);color:var(--blue);border:1px solid rgba(59,130,246,.3);text-transform:uppercase;letter-spacing:.05em;flex-shrink:0}
+.read-only-field{background:rgba(255,255,255,.02)!important;border-color:var(--border)!important;color:var(--muted)!important;cursor:not-allowed}
+.push-modal{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);z-index:2000;display:flex;align-items:center;justify-content:center;animation:fadeIn .2s ease}
+.push-modal-inner{background:var(--surface);border:1px solid var(--border2);border-radius:16px;width:min(520px,92vw);max-height:85vh;overflow-y:auto;box-shadow:0 24px 80px rgba(0,0,0,.6)}
+.push-modal-header{padding:18px 20px 14px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.push-modal-body{padding:20px}
+.push-modal-footer{padding:14px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.backend-banner{background:linear-gradient(135deg,rgba(24,217,139,.06),rgba(59,130,246,.04));border:1px solid rgba(24,217,139,.15);border-radius:12px;padding:14px 18px;margin-bottom:16px;display:flex;align-items:flex-start;gap:12px}
+.backend-logo{font-size:22px;flex-shrink:0}
+
+/* ── Toggle ── */
+.toggle{position:relative;width:36px;height:20px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;inset:0;background:var(--faint);border-radius:20px;cursor:pointer;transition:.2s;border:1px solid var(--border2)}
+.toggle input:checked+.toggle-slider{background:var(--green);border-color:var(--green)}
+.toggle-slider:before{content:'';position:absolute;height:14px;width:14px;left:2px;top:2px;background:white;border-radius:50%;transition:.2s}
+.toggle input:checked+.toggle-slider:before{transform:translateX(16px)}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div id="toast-container"></div>
+
+<script>
+// ─── Constants ────────────────────────────────────────────────────────────────
+const CYCLE = '2025–26';
+const USERS = [
+  {id:'u1',name:'Priya Sharma', role:'employee',dept:'Engineering',managerId:'u4',avatar:'PS',email:'priya.sharma@atomquest.com',azureId:'az-u1',teams:'priya.sharma'},
+  {id:'u2',name:'Rohit Kumar',  role:'employee',dept:'Engineering',managerId:'u4',avatar:'RK',email:'rohit.kumar@atomquest.com',azureId:'az-u2',teams:'rohit.kumar'},
+  {id:'u3',name:'Anita Singh',  role:'employee',dept:'Sales',      managerId:'u5',avatar:'AS',email:'anita.singh@atomquest.com',azureId:'az-u3',teams:'anita.singh'},
+  {id:'u4',name:'Vikram Nair',  role:'manager', dept:'Engineering',managerId:'u6',avatar:'VN',email:'vikram.nair@atomquest.com',azureId:'az-u4',teams:'vikram.nair'},
+  {id:'u5',name:'Deepa Menon',  role:'manager', dept:'Sales',      managerId:'u6',avatar:'DM',email:'deepa.menon@atomquest.com',azureId:'az-u5',teams:'deepa.menon'},
+  {id:'u6',name:'HR Admin',     role:'admin',   dept:'HR',         managerId:null,avatar:'HA',email:'hr.admin@atomquest.com',azureId:'az-u6',teams:'hr.admin'},
+];
+const THRUST = ['Revenue Growth','Customer Success','Operational Excellence','People Development','Innovation','Compliance & Risk'];
+const UOM = [
+  {value:'min',label:'↑ Numeric (Higher is better)',eg:'Sales, Output'},
+  {value:'max',label:'↓ Numeric (Lower is better)', eg:'TAT, Cost'},
+  {value:'timeline',label:'📅 Timeline (Date-based)',eg:'Project Deadline'},
+  {value:'zero',label:'◉ Zero-based (0 = Success)',  eg:'Safety Incidents'},
+];
+const QUARTERS = ['Q1','Q2','Q3','Q4'];
+
+// ─── Escalation Rules Config ──────────────────────────────────────────────────
+const ESC_RULES = [
+  {id:'esc1',name:'Goal Submission Overdue',trigger:'not_submitted',days:7,active:true,
+   desc:'Employee has not submitted goals within N days of cycle open',
+   chain:['Employee (Day 0)','Manager (Day 7)','HR Admin (Day 14)']},
+  {id:'esc2',name:'Approval Overdue',trigger:'not_approved',days:5,active:true,
+   desc:'Manager has not approved goals within N days of submission',
+   chain:['Manager (Day 0)','Skip-Level (Day 5)','HR Admin (Day 10)']},
+  {id:'esc3',name:'Check-in Missed',trigger:'no_checkin',days:14,active:false,
+   desc:'Quarterly check-in not completed within the active window',
+   chain:['Employee (Day 0)','Manager (Day 14)','HR Admin (Day 21)']},
+];
+
+// ─── Seed Notifications ───────────────────────────────────────────────────────
+const SEED_NOTIFS = [
+  {id:'n1',type:'teams',title:'Goal Sheet Submitted',body:'Rohit Kumar has submitted 2 goals for your approval.',time:'2025-05-14 15:20',uid:'u4',read:false,link:'approvals',deepLink:'msteams://teams.microsoft.com/l/entity/goalquest/approvals'},
+  {id:'n2',type:'email',title:'Goal Sheet Approved ✓',body:'Your goal sheet has been approved by Vikram Nair. Goals are now locked.',time:'2025-05-12 11:30',uid:'u1',read:true,link:'my-goals',deepLink:''},
+  {id:'n3',type:'escalation',title:'Escalation: Goal Submission Overdue',body:'Anita Singh has not submitted goals. Escalating to manager on Day 7.',time:'2025-05-08 09:00',uid:'u6',read:false,link:'escalation',deepLink:''},
+  {id:'n4',type:'teams',title:'Check-in Reminder',body:'Q1 check-in window closes in 3 days. Please log your achievements.',time:'2025-05-16 08:00',uid:'u1',read:false,link:'checkin',deepLink:'msteams://teams.microsoft.com/l/entity/goalquest/checkin'},
+  {id:'n5',type:'email',title:'Goal Sheet Returned',body:'Your goal sheet was returned by your manager with feedback.',time:'2025-05-15 14:00',uid:'u3',read:false,link:'my-goals',deepLink:''},
+];
+
+// ─── Seed Escalation Log ──────────────────────────────────────────────────────
+const SEED_ESC_LOG = [
+  {id:'el1',ts:'2025-05-08 09:00',ruleId:'esc1',ruleName:'Goal Submission Overdue',targetUid:'u3',targetName:'Anita Singh',notifiedUid:'u5',notifiedName:'Deepa Menon',level:1,status:'pending',detail:'Auto-notification sent to manager. No action yet.'},
+  {id:'el2',ts:'2025-05-05 10:00',ruleId:'esc2',ruleName:'Approval Overdue',targetUid:'u2',targetName:'Rohit Kumar',notifiedUid:'u4',notifiedName:'Vikram Nair',level:1,status:'resolved',detail:'Manager approved sheet after escalation reminder.'},
+];
+
+// ─── Historical Data (for QoQ analytics) ─────────────────────────────────────
+// Simulated previous cycle data for trend analysis
+const HIST = {
+  '2024–25': [
+    {empId:'u1',dept:'Engineering',thrust:'Revenue Growth',q1Score:88,q2Score:92,q3Score:95,q4Score:97,weightage:40},
+    {empId:'u1',dept:'Engineering',thrust:'Operational Excellence',q1Score:70,q2Score:75,q3Score:80,q4Score:85,weightage:30},
+    {empId:'u2',dept:'Engineering',thrust:'Customer Success',q1Score:60,q2Score:65,q3Score:70,q4Score:75,weightage:50},
+    {empId:'u3',dept:'Sales',thrust:'Revenue Growth',q1Score:80,q2Score:85,q3Score:90,q4Score:95,weightage:60},
+    {empId:'u3',dept:'Sales',thrust:'Customer Success',q1Score:72,q2Score:78,q3Score:82,q4Score:88,weightage:40},
+  ]
+};
+
+
+// ─── Shared / Pushed KPI Goals ────────────────────────────────────────────────
+// sharedGoalId links all copies; primaryOwner tracks actuals source-of-truth
+const SEED_SHARED_KPIS = [
+  {id:'sk1',sharedGoalId:'sg1',title:'Department NPS Target',thrust:'Customer Success',
+   uom:'min',target:70,desc:'Department-wide NPS target pushed by manager for Q1 cycle',
+   cycle:'2025–26',pushedBy:'u4',pushedAt:'2025-05-01',dept:'Engineering',
+   recipients:['u1','u2'],primaryOwner:'u1',
+   weightages:{u1:30,u2:25},   // each recipient sets their own weightage
+   acts:{Q1:null,Q2:null,Q3:null,Q4:null},   // synced from primaryOwner
+   comments:{}
+  },
+];
+
+function gid(){return Math.random().toString(36).slice(2,9)}
+
+// ─── Score ────────────────────────────────────────────────────────────────────
+function computeScore(uom,target,actual){
+  if(actual===null||actual===undefined||actual==='')return null;
+  const a=parseFloat(actual),t=parseFloat(target);
+  if(uom==='min')return Math.min((a/t)*100,150).toFixed(1);
+  if(uom==='max')return a===0?100:Math.min((t/a)*100,150).toFixed(1);
+  if(uom==='zero')return a===0?'100.0':'0.0';
+  if(uom==='timeline'){
+    const d=new Date(actual),tD=new Date(target);
+    return d<=tD?'100.0':Math.max(0,100-Math.ceil((d-tD)/(864e5))).toFixed(1);
+  }
+  return null;
+}
+function scoreClass(s){
+  if(s===null)return'score-na';
+  if(s>=100)return'score-good';
+  if(s>=80)return'score-ok';
+  return'score-bad';
+}
+
+// ─── Seed Sheets ──────────────────────────────────────────────────────────────
+const SEED = [
+  {id:'gs1',employeeId:'u1',cycle:CYCLE,status:'approved',submittedAt:'2025-05-10',approvedAt:'2025-05-12',
+   goals:[
+    {id:'g1',thrust:'Revenue Growth',title:'Increase API Integrations',desc:'Deliver 20 new API integrations for enterprise clients',uom:'min',target:20,weightage:40,gstatus:'On Track',acts:{Q1:8,Q2:null,Q3:null,Q4:null},comments:{Q1:'Good momentum! Stay consistent in Q2.'}},
+    {id:'g2',thrust:'Operational Excellence',title:'Reduce Deployment Time',desc:'Bring average deployment time below 10 mins',uom:'max',target:10,weightage:30,gstatus:'On Track',acts:{Q1:13,Q2:null,Q3:null,Q4:null},comments:{}},
+    {id:'g3',thrust:'People Development',title:'Cloud Certifications',desc:'Earn AWS and Azure certifications',uom:'zero',target:0,weightage:30,gstatus:'Not Started',acts:{Q1:null,Q2:null,Q3:null,Q4:null},comments:{}},
+  ]},
+  {id:'gs2',employeeId:'u2',cycle:CYCLE,status:'submitted',submittedAt:'2025-05-14',approvedAt:null,
+   goals:[
+    {id:'g4',thrust:'Customer Success',title:'NPS Score Improvement',desc:'Improve NPS from 45 to 65',uom:'min',target:65,weightage:50,gstatus:'Not Started',acts:{Q1:null,Q2:null,Q3:null,Q4:null},comments:{}},
+    {id:'g5',thrust:'Innovation',title:'Analytics Module Launch',desc:'Ship analytics module to production',uom:'timeline',target:'2025-12-31',weightage:50,gstatus:'Not Started',acts:{Q1:null,Q2:null,Q3:null,Q4:null},comments:{}},
+  ]},
+  {id:'gs3',employeeId:'u3',cycle:CYCLE,status:'draft',submittedAt:null,approvedAt:null,
+   goals:[
+    {id:'g6',thrust:'Revenue Growth',title:'Expand Territory Revenue',desc:'Achieve Rs.50L in new territory',uom:'min',target:5000000,weightage:60,gstatus:'Not Started',acts:{Q1:null,Q2:null,Q3:null,Q4:null},comments:{}},
+    {id:'g7',thrust:'Customer Success',title:'Reduce Churn Rate',desc:'Monthly churn below 2%',uom:'max',target:2,weightage:40,gstatus:'Not Started',acts:{Q1:null,Q2:null,Q3:null,Q4:null},comments:{}},
+  ]},
+];
+const SEED_AUDIT = [
+  {id:'a1',ts:'2025-05-10 09:00',uid:'u1',uname:'Priya Sharma',action:'Goal Sheet Submitted',eid:'gs1',detail:'Submitted 3 goals for manager approval'},
+  {id:'a2',ts:'2025-05-12 11:30',uid:'u4',uname:'Vikram Nair',action:'Goal Sheet Approved',eid:'gs1',detail:'All 3 goals approved and locked'},
+  {id:'a3',ts:'2025-05-14 15:20',uid:'u2',uname:'Rohit Kumar',action:'Goal Sheet Submitted',eid:'gs2',detail:'2 goals awaiting manager approval'},
+];
+
+// ─── State ────────────────────────────────────────────────────────────────────
+let STATE = {
+  user:null, tab:'dashboard',
+  sheets:JSON.parse(JSON.stringify(SEED)),
+  audit:JSON.parse(JSON.stringify(SEED_AUDIT)),
+  notifications:JSON.parse(JSON.stringify(SEED_NOTIFS)),
+  escLog:JSON.parse(JSON.stringify(SEED_ESC_LOG)),
+  escRules:JSON.parse(JSON.stringify(ESC_RULES)),
+  newGoals:[],addingGoal:false,
+  newGoalForm:{thrust:THRUST[0],title:'',desc:'',uom:'min',target:'',weightage:10},
+  quarter:'Q1',selEmp:null,
+  editGoalId:null,editBuf:{},actBuf:{},stasBuf:{},cmtBuf:{},
+  editInline:{},editInlineBuf:{},returnNote:{},
+  showNotifPanel:false,
+  ssoConnected:false,
+  teamsConnected:false,
+  notifPrefs:{submission:true,approval:true,checkin:true,escalation:true},
+  sharedKpis:JSON.parse(JSON.stringify(SEED_SHARED_KPIS)),
+  showPushModal:false,pushForm:{title:'',thrust:'Customer Success',uom:'min',target:'',desc:'',recipients:[]},
+  backendMode:'local', // 'local' | 'supabase' | 'firebase' | 'appwrite'
+  analyticsTab:'overview',
+};
+
+function getEmpName(id){return USERS.find(u=>u.id===id)?.name||id}
+function getUser(id){return USERS.find(u=>u.id===id)}
+function mySheet(uid){return STATE.sheets.find(s=>s.employeeId===uid&&s.cycle===CYCLE)||null}
+function myNotifs(){return STATE.notifications.filter(n=>n.uid===STATE.user?.id)}
+function unreadCount(){return myNotifs().filter(n=>!n.read).length}
+
+// ─── Toast System ─────────────────────────────────────────────────────────────
+function toast(msg,type='success'){
+  const el=document.createElement('div');
+  el.className=`toast-item ${type}`;
+  el.innerHTML=`<span>${type==='teams'?'🟣':type==='success'?'✓':type==='warn'?'⚠':'ℹ'}</span>${msg}`;
+  document.getElementById('toast-container').appendChild(el);
+  setTimeout(()=>el.remove(),3200);
+}
+
+// ─── Teams Notification Simulation ───────────────────────────────────────────
+function sendTeamsNotif(toUid,title,body,link=''){
+  if(!STATE.teamsConnected)return;
+  const notif={id:gid(),type:'teams',title,body,time:now(),uid:toUid,read:false,link,deepLink:`msteams://teams.microsoft.com/l/entity/goalquest/${link}`};
+  STATE.notifications.unshift(notif);
+  if(toUid===STATE.user?.id){
+    setTimeout(()=>{toast(`🟣 Teams: ${title}`,'teams');renderTopbarBadge()},400);
+  }
+}
+function sendEmailNotif(toUid,title,body,link=''){
+  if(!STATE.notifPrefs.submission&&!STATE.notifPrefs.approval)return;
+  const notif={id:gid(),type:'email',title,body,time:now(),uid:toUid,read:false,link,deepLink:''};
+  STATE.notifications.unshift(notif);
+}
+function triggerEscalation(ruleId,targetUid,detail){
+  const rule=STATE.escRules.find(r=>r.id===ruleId);
+  if(!rule||!rule.active)return;
+  const target=USERS.find(u=>u.id===targetUid);
+  const notified=USERS.find(u=>u.id===target?.managerId)||USERS.find(u=>u.role==='admin');
+  const log={id:gid(),ts:now(),ruleId,ruleName:rule.name,targetUid,targetName:target?.name||'Unknown',notifiedUid:notified?.id||'',notifiedName:notified?.name||'HR Admin',level:1,status:'pending',detail};
+  STATE.escLog.unshift(log);
+  addAudit('u6','Escalation Triggered',ruleId,`${rule.name}: ${target?.name} — ${detail}`);
+  if(notified){
+    STATE.notifications.unshift({id:gid(),type:'escalation',title:`Escalation: ${rule.name}`,body:detail,time:now(),uid:notified.id,read:false,link:'escalation',deepLink:''});
+  }
+}
+function renderTopbarBadge(){
+  const badge=document.getElementById('notif-badge');
+  const cnt=unreadCount();
+  if(badge)badge.style.display=cnt>0?'block':'none';
+}
+
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+function badge(label,cls){return`<span class="badge ${cls}">${label}</span>`}
+function sheetBadge(s){
+  const m={approved:['Approved','green'],submitted:['Pending Approval','amber'],draft:['Draft','slate'],returned:['Returned','red']};
+  const[l,c]=m[s]||[s,'slate'];return badge(l,c);
+}
+function gstatusBadge(s){
+  const m={'On Track':'green','Completed':'blue','Not Started':'slate','At Risk':'red'};
+  return badge(s,m[s]||'slate');
+}
+function uomLabel(u){
+  const m={min:'↑ Higher better',max:'↓ Lower better',timeline:'📅 Date-based',zero:'◉ Zero=100%'};
+  return m[u]||u;
+}
+function pbar(val,max=100,color='var(--green)'){
+  const w=Math.min((val/max)*100,100);
+  return`<div class="pbar-wrap"><div class="pbar" style="width:${w}%;background:${color}"></div></div>`;
+}
+function avatar(u,cls=''){
+  const c=u.role==='manager'?'mgr':u.role==='admin'?'adm':'';
+  return`<div class="avatar ${c} ${cls}">${u.avatar}</div>`;
+}
+function scoreDisplay(sc){
+  if(sc===null)return`<span class="score-na mono">—</span>`;
+  const cls=scoreClass(parseFloat(sc));
+  return`<span class="${cls} mono">${sc}%</span>`;
+}
+function totalWeight(goals){return goals.reduce((s,g)=>s+g.weightage,0)}
+function now(){return new Date().toISOString().slice(0,16).replace('T',' ')}
+function addAudit(uid,action,eid,detail){
+  const u=USERS.find(x=>x.id===uid);
+  STATE.audit.unshift({id:gid(),ts:now(),uid,uname:u?.name||uid,action,eid,detail});
+}
+
+// ─── Render ───────────────────────────────────────────────────────────────────
+function render(){
+  document.getElementById('root').innerHTML=STATE.user?renderApp():renderLogin();
+  attachEvents();
+  renderTopbarBadge();
+}
+
+// ─── LOGIN ────────────────────────────────────────────────────────────────────
+function renderLogin(){
+  const roleData=[
+    {users:USERS.filter(u=>u.role==='employee'),label:'Employee',icon:'👤',desc:'Create goals, submit for approval, log quarterly achievements and track progress'},
+    {users:USERS.filter(u=>u.role==='manager'), label:'Manager (L1)',icon:'👥',desc:'Review & approve goal sheets, conduct quarterly check-ins, monitor team performance'},
+    {users:USERS.filter(u=>u.role==='admin'),   label:'Admin / HR',icon:'⚙️',desc:'Configure cycles, manage org hierarchy, escalation rules, analytics, and audit trail'},
+  ];
+  return`<div class="login-wrap"><div class="login-inner">
+    <div class="login-header">
+      <div style="display:inline-flex;align-items:center;gap:12px;margin-bottom:10px">
+        <div style="width:42px;height:42px;border-radius:12px;background:var(--green);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;color:#000">G</div>
+        <span style="font-size:22px;font-weight:700;color:var(--text)">GoalQuest Portal</span>
+      </div>
+      <p style="color:var(--muted);font-size:13px">AtomQuest Hackathon 1.0 — Goal Setting &amp; Tracking System</p>
+      <div style="margin:14px auto;max-width:480px">
+        <div class="entra-banner" style="justify-content:center;flex-direction:column;text-align:center;gap:10px">
+          <div style="display:flex;align-items:center;gap:8px;justify-content:center">
+            <span style="font-size:20px">🔷</span>
+            <span style="font-size:13px;font-weight:600;color:var(--text)">Sign in with Microsoft Entra ID (Azure AD)</span>
+            <span class="sso-tag">SSO</span>
+          </div>
+          <button class="ms-btn" id="sso-btn">
+            <svg viewBox="0 0 21 21" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="1" width="9" height="9" fill="#f25022"/><rect x="11" y="1" width="9" height="9" fill="#7fba00"/><rect x="1" y="11" width="9" height="9" fill="#00a4ef"/><rect x="11" y="11" width="9" height="9" fill="#ffb900"/></svg>
+            Sign in with Microsoft
+          </button>
+          <p style="font-size:10px;color:var(--muted)">Or use demo accounts below to explore each role</p>
+        </div>
+      </div>
+    </div>
+    <div class="role-cards">
+    ${roleData.map(r=>`<div class="role-card">
+      <div class="role-icon">${r.icon}</div>
+      <div class="role-title">${r.label}</div>
+      <div class="role-desc">${r.desc}</div>
+      ${r.users.map(u=>`<button class="user-btn" data-login="${u.id}">
+        ${avatar(u,'sm')}
+        <div><div class="name">${u.name}</div><div class="dept">${u.dept} &nbsp;·&nbsp; ${u.email}</div></div>
+      </button>`).join('')}
+    </div>`).join('')}
+    </div>
+    <div class="cycle-info">Cycle: <strong>${CYCLE}</strong> &nbsp;|&nbsp; Phase 1 (Goal Setting) — Active &nbsp;|&nbsp; Q1 Check-in opens July 2025 &nbsp;|&nbsp; Powered by Microsoft Entra ID + Teams</div>
+  </div></div>`;
+}
+
+// ─── APP SHELL ────────────────────────────────────────────────────────────────
+function renderApp(){
+  const u=STATE.user;
+  const navsByRole={
+    employee:[
+      {id:'dashboard',icon:'◈',label:'Dashboard'},
+      {id:'my-goals', icon:'◎',label:'My Goals'},
+      {id:'create',   icon:'+',label:'New Goal Sheet'},
+      {id:'checkin',  icon:'◉',label:'Quarterly Update'},
+      {id:'shared-goals',icon:'⊛',label:'Shared Goals'},
+      {id:'notifications',icon:'🔔',label:'Notifications',badge:unreadCount()},
+    ],
+    manager:[
+      {id:'dashboard', icon:'◈',label:'Dashboard'},
+      {id:'approvals', icon:'✓',label:'Approvals'},
+      {id:'team',      icon:'⊕',label:'Team Goals'},
+      {id:'checkin-mgr',icon:'◉',label:'Check-ins'},
+      {id:'push-kpi',icon:'⊛',label:'Push KPI Goals'},
+      {id:'analytics', icon:'⊞',label:'Analytics'},
+      {id:'notifications',icon:'🔔',label:'Notifications',badge:unreadCount()},
+    ],
+    admin:[
+      {id:'dashboard',icon:'◈',label:'Dashboard'},
+      {id:'org',      icon:'⊕',label:'Org Overview'},
+      {id:'reports',  icon:'⊞',label:'Reports'},
+      {id:'analytics',icon:'📊',label:'Analytics'},
+      {id:'shared-goals-admin',icon:'⊛',label:'Shared Goals'},
+      {id:'escalation',icon:'⚡',label:'Escalation'},
+      {id:'integrations',icon:'🔗',label:'Integrations'},
+      {id:'audit',    icon:'⊟',label:'Audit Log'},
+    ],
+  };
+  const navs=navsByRole[u.role]||[];
+  const roleLabel={employee:'Employee',manager:'Manager (L1)',admin:'Admin / HR'}[u.role];
+  const rolePillCls=u.role==='manager'?'mgr':u.role==='admin'?'adm':'';
+  const pending=u.role==='manager'?STATE.sheets.filter(s=>{const t=USERS.find(x=>x.id===s.employeeId);return t?.managerId===u.id&&s.status==='submitted'}).length:0;
+  const uc=unreadCount();
+
+  return`
+  <div class="app">
+    <aside class="sidebar">
+      <div class="logo">
+        <div class="logo-icon">G</div>
+        <div>
+          <div class="logo-text">GoalQuest</div>
+          <div class="logo-sub">${CYCLE}${STATE.ssoConnected?` &nbsp;<span class="sso-tag">SSO</span>`:''}</div>
+        </div>
+      </div>
+      <nav class="nav">
+        ${navs.map(n=>`<div class="nav-item ${STATE.tab===n.id?'active':''}" data-tab="${n.id}">
+          <span class="ni">${n.icon}</span>
+          <span>${n.label}</span>
+          ${n.id==='approvals'&&pending>0?`<span class="badge amber" style="margin-left:auto;font-size:9px">${pending}</span>`:''}
+          ${n.badge?`<span class="badge red" style="margin-left:auto;font-size:9px">${n.badge}</span>`:''}
+        </div>`).join('')}
+      </nav>
+      <div class="sidebar-footer">
+        <div class="user-chip">
+          ${avatar(u)}
+          <div>
+            <div style="font-size:12px;font-weight:600;color:var(--text)">${u.name}</div>
+            <div style="font-size:10px;color:var(--muted)">${u.dept}${STATE.ssoConnected?' &nbsp;🔷':''}</div>
+          </div>
+        </div>
+        <button class="btn-signout" id="signout-btn">⊗ &nbsp;Sign Out</button>
+      </div>
+    </aside>
+    <div class="main">
+      <div class="topbar">
+        <div class="topbar-left">Cycle: <span>${CYCLE}</span> &nbsp;·&nbsp; Phase 1 – Goal Setting Active</div>
+        <div class="topbar-right">
+          ${STATE.teamsConnected?`<span style="font-size:11px;color:#9b9dff;font-weight:600">🟣 Teams</span>`:''}
+          ${STATE.ssoConnected?`<span style="font-size:11px;color:#5da8f8;font-weight:600">🔷 Entra ID</span>`:''}
+          <div class="notif-bell" id="notif-bell-btn" title="Notifications">
+            🔔
+            <div class="notif-dot" id="notif-badge" style="display:${uc>0?'block':'none'}"></div>
+          </div>
+          <span class="role-pill ${rolePillCls}">${roleLabel}</span>
+          ${avatar(u,'sm')}
+        </div>
+      </div>
+      <div class="content"><div class="inner">
+        ${STATE.showNotifPanel?renderNotifPanel():''}
+        ${u.role==='employee'?renderEmployee():u.role==='manager'?renderManager():renderAdmin()}
+      </div></div>
+    </div>
+  </div>`;
+}
+
+// ─── NOTIFICATION PANEL ───────────────────────────────────────────────────────
+function renderNotifPanel(){
+  const notifs=myNotifs();
+  const uc=notifs.filter(n=>!n.read).length;
+  return`<div class="notif-panel" id="notif-panel">
+    <div class="notif-header">
+      <div style="font-size:14px;font-weight:700">Notifications ${uc>0?`<span class="badge red" style="margin-left:6px">${uc} new</span>`:''}</div>
+      <div style="display:flex;gap:8px">
+        <button class="btn ghost xs" id="mark-all-read">Mark all read</button>
+        <button class="btn ghost xs" id="close-notif">✕</button>
+      </div>
+    </div>
+    <div style="max-height:420px;overflow-y:auto">
+    ${notifs.length===0?`<div style="padding:30px;text-align:center;color:var(--muted);font-size:13px">No notifications</div>`:
+    notifs.map(n=>`<div class="notif-item ${n.read?'':'unread'} ${n.type==='teams'?'teams':''}" data-notif-id="${n.id}" ${n.link?`data-notif-link="${n.link}"`:''}">
+      <div class="notif-icon">${n.type==='teams'?'🟣':n.type==='email'?'📧':n.type==='escalation'?'⚡':'🔔'}</div>
+      <div class="notif-body">
+        <div class="notif-title">${n.title}</div>
+        <div class="notif-desc">${n.body}</div>
+        <div class="notif-time">${n.time}</div>
+        ${n.deepLink?`<div class="notif-actions"><button class="btn teams-btn xs" onclick="toast('Opening in Microsoft Teams...','teams')">Open in Teams ↗</button></div>`:''}
+      </div>
+    </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+// ══════════════════════════════════════════════════════════════
+// EMPLOYEE
+// ══════════════════════════════════════════════════════════════
+function renderEmployee(){
+  const t=STATE.tab;
+  if(t==='my-goals')    return renderMyGoals();
+  if(t==='create')      return renderCreateGoal();
+  if(t==='checkin')     return renderEmpCheckin();
+  if(t==='notifications')return renderNotificationsPage();
+  if(t==='shared-goals')return renderEmpSharedGoals();
+  return renderEmpDashboard();
+}
+
+function renderEmpDashboard(){
+  const u=STATE.user;const s=mySheet(u.id);
+  const total=s?.goals?.length||0;const tw=s?totalWeight(s.goals):0;
+  const q1done=s?.goals?.filter(g=>g.acts.Q1!==null&&g.acts.Q1!==undefined).length||0;
+  return`
+  <h1 class="page-title">Welcome back, ${u.name.split(' ')[0]} 👋</h1>
+  <p class="page-sub">Your goal progress for cycle ${CYCLE}</p>
+  ${STATE.teamsConnected?`<div class="teams-card" style="margin-bottom:16px">
+    <div class="teams-card-header">
+      <span class="teams-icon">🟣</span>
+      <span style="font-weight:600;font-size:13px">Microsoft Teams Connected</span>
+      <span class="badge purple" style="margin-left:auto">Active</span>
+    </div>
+    <div style="font-size:12px;color:var(--muted)">You'll receive adaptive card notifications in Teams for approvals, check-in reminders, and escalations. <a href="#" style="color:#9b9dff">View bot settings →</a></div>
+  </div>`:''}
+  <div class="grid-4" style="margin-bottom:18px">
+    ${statCard('Goals Set',total,'of 8 max')}
+    ${statCard('Total Weightage',tw+'%',tw===100?'Balanced ✓':'Needs adjustment',tw===100?'var(--green)':'var(--amber)')}
+    ${statCard('Sheet Status',s?s.status.toUpperCase():'NONE','Current cycle',s?.status==='approved'?'var(--green)':'var(--amber)')}
+    ${statCard('Q1 Updates',q1done+'/'+total,'Check-in entries','var(--blue)')}
+  </div>
+  ${!s?`<div class="card empty-state"><div class="empty-icon">◎</div><div style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:6px">No goals for ${CYCLE} yet</div><div style="margin-bottom:16px;font-size:13px">Start by creating your goal sheet for this cycle.</div><button class="btn primary" data-tab="create">Create Goal Sheet</button></div>`:''}
+  ${s?.status==='returned'?`<div class="alert warn" style="margin-bottom:14px">⚠ Your goal sheet was returned for rework. Please review and resubmit. <span class="btn xs amber-btn" style="margin-left:8px;cursor:pointer" data-tab="my-goals">Review Goals</span></div>`:''}
+  ${s?.status==='submitted'?`<div class="alert info" style="margin-bottom:14px">⏳ Goal sheet submitted and awaiting manager approval.</div>`:''}
+  ${s?.status==='approved'?`<div class="card"><div class="section-title">Goal Overview</div>
+    ${s.goals.map(g=>{
+      const sc=computeScore(g.uom,g.target,g.acts.Q1);
+      return`<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.05)">
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:600;font-size:13px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${g.title}</div>
+          <div style="font-size:11px;color:var(--muted)">${g.thrust} &nbsp;·&nbsp; ${g.weightage}% weight</div>
+        </div>
+        ${gstatusBadge(g.gstatus)}
+        <div style="text-align:right;min-width:60px">${scoreDisplay(sc)}</div>
+      </div>`;
+    }).join('')}
+  </div>`:''}`;
+}
+function statCard(label,val,sub,color='var(--green)'){
+  return`<div class="stat-card"><div class="stat-label">${label}</div><div class="stat-value" style="color:${color}">${val}</div>${sub?`<div class="stat-sub">${sub}</div>`:''}</div>`;
+}
+
+function renderMyGoals(){
+  const u=STATE.user;const s=mySheet(u.id);
+  if(!s) return`<div class="card empty-state"><div class="empty-icon">◎</div><div>No goal sheet for this cycle.</div><br><button class="btn primary" data-tab="create">Create Now</button></div>`;
+  const canEdit=s.status==='draft'||s.status==='returned';
+  const tw=totalWeight(s.goals);
+  return`
+  <div class="row-between" style="margin-bottom:20px">
+    <div><h1 class="page-title">My Goal Sheet</h1><p class="page-sub">${CYCLE} &nbsp;·&nbsp; ${s.goals.length} goals &nbsp;·&nbsp; ${sheetBadge(s.status)}</p></div>
+    <div class="gap-2">
+      ${canEdit&&s.goals.length>0&&s.goals.length<=8?`<button class="btn primary" id="submit-sheet">Submit for Approval</button>`:''}
+    </div>
+  </div>
+  <div class="card" style="margin-bottom:14px">
+    <div class="row-between" style="margin-bottom:6px">
+      <span style="font-size:12px;color:var(--muted)">Total Weightage</span>
+      <span style="font-size:13px;font-weight:700;color:${tw===100?'var(--green)':'var(--amber)'}">${tw}% / 100%</span>
+    </div>
+    ${pbar(tw,100,tw===100?'var(--green)':'var(--amber)')}
+    ${tw!==100?`<div style="font-size:11px;color:var(--amber);margin-top:6px">⚠ Adjust weightages to sum to exactly 100%</div>`:''}
+  </div>
+  <div class="stack">
+  ${s.goals.map(g=>{
+    if(STATE.editGoalId===g.id)return renderGoalEditForm(g,s.id);
+    const sc=computeScore(g.uom,g.target,g.acts.Q1);
+    return`<div class="goal-row">
+      <div class="row-between" style="margin-bottom:8px">
+        <div style="flex:1;min-width:0">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span style="font-weight:600;font-size:14px">${g.title}</span>
+            ${gstatusBadge(g.gstatus)}
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px">${g.desc}</div>
+        </div>
+        ${canEdit?`<div class="gap-1" style="flex-shrink:0">
+          <button class="inline-edit-btn" data-edit="${g.id}" data-sid="${s.id}">✎ Edit</button>
+          <button class="inline-edit-btn" data-del="${g.id}" data-sid="${s.id}" style="color:var(--red);border-color:rgba(239,68,68,.2)">✕</button>
+        </div>`:`<span class="locked-chip">⊘ Locked</span>`}
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+        <span class="tag">${g.thrust}</span><span class="tag">${uomLabel(g.uom)}</span>
+        <span class="tag">Target: ${g.target}</span>
+        <span class="tag">${g.weightage}% weight</span>
+        ${sc!==null?`<span class="tag ${scoreClass(parseFloat(sc))}">${sc}% Q1 score</span>`:''}
+      </div>
+      ${g.comments.Q1?`<div class="mgr-comment">💬 Manager (Q1): ${g.comments.Q1}</div>`:''}
+    </div>`;
+  }).join('')}
+  </div>
+  ${canEdit&&s.goals.length<8?`<button class="dashed-add" data-tab="create" style="margin-top:12px">+ Add Another Goal</button>`:''}`;
+}
+function renderGoalEditForm(g,sid){
+  return`<div class="goal-row card">
+    <div style="font-size:13px;font-weight:600;margin-bottom:14px">Edit Goal</div>
+    <div class="form-grid cols-2" style="margin-bottom:10px">
+      <div class="field"><label>Goal Title *</label><input id="ef-title" value="${g.title}"/></div>
+      <div class="field"><label>Thrust Area *</label><select id="ef-thrust">${THRUST.map(a=>`<option ${a===g.thrust?'selected':''}>${a}</option>`).join('')}</select></div>
+      <div class="field"><label>Description</label><textarea id="ef-desc">${g.desc}</textarea></div>
+      <div class="field"><label>UoM *</label><select id="ef-uom">${UOM.map(o=>`<option value="${o.value}" ${o.value===g.uom?'selected':''}>${o.label}</option>`).join('')}</select></div>
+      <div class="field"><label>Target *</label><input id="ef-target" type="${g.uom==='timeline'?'date':'number'}" value="${g.target}"/></div>
+      <div class="field"><label>Weightage (%) *</label><input id="ef-weight" type="number" min="10" max="100" value="${g.weightage}"/></div>
+    </div>
+    <div class="gap-2" style="justify-content:flex-end">
+      <button class="btn ghost sm" id="cancel-edit">Cancel</button>
+      <button class="btn primary sm" data-save-edit="${g.id}" data-sid="${sid}">Save Changes</button>
+    </div>
+  </div>`;
+}
+function renderCreateGoal(){
+  const u=STATE.user;const s=mySheet(u.id);
+  const goals=STATE.newGoals;const tw=totalWeight(goals);const f=STATE.newGoalForm;
+  return`
+  <h1 class="page-title">Goal Sheet Builder</h1>
+  <p class="page-sub">Add up to 8 goals. Total weightage must equal 100%.</p>
+  <div class="grid-3" style="margin-bottom:16px">
+    ${valBox(goals.length+'/8','Goals',goals.length<=8)}
+    ${valBox(tw+'%','Total Weight',tw===100,'var(--amber)')}
+    ${valBox('≥10%','Min per Goal',goals.every(g=>g.weightage>=10))}
+  </div>
+  <div class="stack" style="margin-bottom:14px">
+    ${goals.map((g,i)=>`<div class="goal-row" style="display:flex;align-items:center;gap:12px">
+      <div style="flex:1">
+        <div style="font-weight:600;font-size:13px">${i+1}. ${g.title}</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px">${g.thrust} · ${uomLabel(g.uom)} · Target: ${g.target} · <span style="color:var(--green)">${g.weightage}% weight</span></div>
+      </div>
+      <button class="inline-edit-btn" data-remove-new="${g.id}" style="color:var(--red);border-color:rgba(239,68,68,.2)">✕</button>
+    </div>`).join('')}
+  </div>
+  ${STATE.addingGoal&&goals.length<8?`<div class="card" style="margin-bottom:14px">
+    <div style="font-size:13px;font-weight:600;margin-bottom:14px">New Goal</div>
+    <div class="form-grid cols-2">
+      <div class="field span-2"><label>Goal Title *</label><input id="nf-title" placeholder="e.g. Increase quarterly revenue" value="${f.title}"/></div>
+      <div class="field"><label>Thrust Area *</label><select id="nf-thrust">${THRUST.map(a=>`<option ${a===f.thrust?'selected':''}>${a}</option>`).join('')}</select></div>
+      <div class="field"><label>Unit of Measurement *</label><select id="nf-uom">${UOM.map(o=>`<option value="${o.value}" ${o.value===f.uom?'selected':''}>${o.label}</option>`).join('')}</select></div>
+      <div class="field"><label>Target *</label><input id="nf-target" type="${f.uom==='timeline'?'date':'number'}" placeholder="Enter target" value="${f.target}"/></div>
+      <div class="field"><label>Weightage (%) * <span style="color:var(--muted)">(min 10%)</span></label><input id="nf-weight" type="number" min="10" max="100" value="${f.weightage}"/></div>
+      <div class="field span-2"><label>Description</label><textarea id="nf-desc" placeholder="Describe the goal...">${f.desc}</textarea></div>
+    </div>
+    <div class="gap-2" style="justify-content:flex-end">
+      <button class="btn ghost sm" id="cancel-add">Cancel</button>
+      <button class="btn primary sm" id="add-goal-btn">Add Goal</button>
+    </div>
+  </div>`:goals.length<8?`<button class="dashed-add" id="start-adding">+ Add Goal</button>`:''}
+  <div class="gap-2" style="justify-content:flex-end;margin-top:16px">
+    <button class="btn ghost" data-tab="my-goals">Cancel</button>
+    <button class="btn primary" id="save-draft" ${goals.length===0?'disabled':''}>Save as Draft</button>
+  </div>`;
+}
+function valBox(val,label,ok,okColor='var(--green)'){
+  return`<div class="stat-card" style="text-align:center;border-color:${ok?'rgba(24,217,139,.2)':'rgba(255,255,255,.08)'}">
+    <div class="stat-value" style="color:${ok?okColor:'var(--amber)'}">${val}</div>
+    <div class="stat-label" style="margin-top:4px">${label}</div>
+  </div>`;
+}
+
+function renderEmpCheckin(){
+  const u=STATE.user;const s=mySheet(u.id);
+  if(!s||s.status!=='approved')return`<div class="card empty-state"><div>Check-ins are available only after your goal sheet is approved.</div></div>`;
+  const q=STATE.quarter;
+  return`
+  <div class="row-between" style="margin-bottom:20px">
+    <div><h1 class="page-title">Quarterly Check-in</h1><p class="page-sub">Log actual achievements vs. planned targets</p></div>
+    <div class="gap-2">${QUARTERS.map(x=>`<button class="q-tab ${q===x?'active':''}" data-quarter="${x}">${x}</button>`).join('')}</div>
+  </div>
+  <div class="stack">
+  ${s.goals.map(g=>{
+    const stored=STATE.actBuf[g.id];
+    const val=stored!==undefined?stored:(g.acts[q]!==null&&g.acts[q]!==undefined?g.acts[q]:'');
+    const sc=val!==''?computeScore(g.uom,g.target,val):null;
+    const statusVal=STATE.stasBuf[g.id]||g.gstatus;
+    return`<div class="card">
+      <div class="row-between" style="margin-bottom:12px">
+        <div>
+          <div style="font-weight:600;font-size:14px;margin-bottom:2px">${g.title}</div>
+          <div style="font-size:11px;color:var(--muted)">${uomLabel(g.uom)} &nbsp;·&nbsp; Target: <strong style="color:var(--text)">${g.target}</strong></div>
+        </div>
+        <select class="status-sel" data-goal="${g.id}" style="background:var(--card);border:1px solid var(--border2);border-radius:8px;padding:5px 10px;font-size:12px;color:var(--text)">
+          ${['Not Started','On Track','Completed','At Risk'].map(x=>`<option ${x===statusVal?'selected':''}>${x}</option>`).join('')}
+        </select>
+      </div>
+      <div style="display:flex;align-items:flex-end;gap:16px">
+        <div class="field" style="flex:1;margin-bottom:0">
+          <label>Actual Achievement for ${q}</label>
+          <input class="act-input" data-goal="${g.id}" type="${g.uom==='timeline'?'date':'number'}" placeholder="Enter actual..." value="${val}"/>
+        </div>
+        <div class="checkin-score">
+          <div style="font-size:10px;color:var(--muted);margin-bottom:4px">Score</div>
+          <div style="font-size:22px;font-weight:700;font-family:'JetBrains Mono',monospace">${scoreDisplay(sc)}</div>
+        </div>
+      </div>
+      ${g.comments[q]?`<div class="mgr-comment">💬 Manager (${q}): ${g.comments[q]}</div>`:''}
+    </div>`;
+  }).join('')}
+  </div>
+  <button class="btn primary" id="save-checkin" style="margin-top:16px">Save ${q} Achievements</button>`;
+}
+
+function renderNotificationsPage(){
+  const notifs=myNotifs();
+  const uc=notifs.filter(n=>!n.read).length;
+  return`
+  <div class="row-between" style="margin-bottom:20px">
+    <div><h1 class="page-title">Notifications</h1><p class="page-sub">${notifs.length} total &nbsp;·&nbsp; ${uc} unread</p></div>
+    <button class="btn secondary sm" id="mark-all-read-page">Mark all read</button>
+  </div>
+  <div class="stack-sm">
+  ${notifs.length===0?`<div class="card empty-state"><div class="empty-icon">🔔</div><div>No notifications yet.</div></div>`:
+  notifs.map(n=>`<div class="card" style="${n.read?'':'border-color:rgba(59,130,246,.3);background:rgba(59,130,246,.03)'}">
+    <div style="display:flex;gap:12px;align-items:flex-start">
+      <span style="font-size:20px">${n.type==='teams'?'🟣':n.type==='email'?'📧':n.type==='escalation'?'⚡':'🔔'}</span>
+      <div style="flex:1">
+        <div style="font-weight:600;font-size:13px;margin-bottom:3px">${n.title} ${!n.read?badge('New','blue'):''}</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:6px">${n.body}</div>
+        <div style="font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--muted)">${n.time}</div>
+        ${n.deepLink?`<div style="margin-top:8px"><button class="btn teams-btn xs" onclick="toast('Opening in Microsoft Teams...','teams')">🟣 Open in Teams</button></div>`:''}
+      </div>
+    </div>
+  </div>`).join('')}
+  </div>`;
+}
+
+// ══════════════════════════════════════════════════════════════
+// MANAGER
+// ══════════════════════════════════════════════════════════════
+function renderManager(){
+  const t=STATE.tab;
+  if(t==='approvals')   return renderApprovals();
+  if(t==='team')        return renderTeamGoals();
+  if(t==='checkin-mgr') return renderMgrCheckin();
+  if(t==='analytics')   return renderAnalytics();
+  if(t==='notifications')return renderNotificationsPage();
+  if(t==='push-kpi')return renderPushKpi();
+  return renderMgrDashboard();
+}
+function getMyTeam(){return USERS.filter(u=>u.managerId===STATE.user.id)}
+function getTeamSheets(){const ids=getMyTeam().map(u=>u.id);return STATE.sheets.filter(s=>ids.includes(s.employeeId))}
+
+function renderMgrDashboard(){
+  const team=getMyTeam();const ts=getTeamSheets();
+  const pending=ts.filter(s=>s.status==='submitted').length;
+  const approved=ts.filter(s=>s.status==='approved').length;
+  const noGoals=team.filter(u=>!ts.find(s=>s.employeeId===u.id)).length;
+  return`
+  <h1 class="page-title">Manager Dashboard</h1>
+  <p class="page-sub">Team overview — ${STATE.user.name}</p>
+  ${STATE.teamsConnected?`<div class="teams-card" style="margin-bottom:16px">
+    <div class="teams-card-header">
+      <span class="teams-icon">🟣</span>
+      <span style="font-weight:600;font-size:13px">Teams Bot Active</span>
+      <span class="badge purple" style="margin-left:auto">Adaptive Cards ON</span>
+    </div>
+    <div style="font-size:12px;color:var(--muted)">You'll receive adaptive card notifications when team members submit or update goals. Deep links will route directly to the approval queue.</div>
+  </div>`:''}
+  <div class="grid-4" style="margin-bottom:18px">
+    ${statCard('Team Size',team.length,'Direct reports','var(--blue)')}
+    ${statCard('Pending Approval',pending,'Awaiting review',pending>0?'var(--amber)':'var(--green)')}
+    ${statCard('Goals Approved',approved,'Locked sheets')}
+    ${statCard('No Goals Yet',noGoals,'Need follow-up',noGoals>0?'var(--red)':'var(--green)')}
+  </div>
+  ${pending>0?`<div class="alert warn" style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center">
+    <span>⚠ ${pending} goal sheet${pending>1?'s':''} pending your approval</span>
+    <button class="btn amber-btn sm" data-tab="approvals">Review Now →</button>
+  </div>`:''}
+  <div class="card">
+    <div class="section-title">Team Overview</div>
+    ${team.map(emp=>{
+      const s=ts.find(x=>x.employeeId===emp.id);
+      const q1=s?.goals?.filter(g=>g.acts.Q1!==null&&g.acts.Q1!==undefined).length||0;
+      return`<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.05)">
+        ${avatar(emp,'sm')}
+        <div style="flex:1">
+          <div style="font-size:13px;font-weight:600">${emp.name}</div>
+          <div style="font-size:11px;color:var(--muted)">${emp.dept} &nbsp;·&nbsp; ${s?.goals?.length||0} goals &nbsp;·&nbsp; Q1: ${q1}/${s?.goals?.length||0} updated</div>
+        </div>
+        ${s?sheetBadge(s.status):badge('No Goals','red')}
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+function renderApprovals(){
+  const ts=getTeamSheets().filter(s=>s.status==='submitted');
+  if(!ts.length)return`<div class="card empty-state"><div class="empty-icon">✓</div><div style="font-size:15px;font-weight:600;color:var(--text);margin-bottom:6px">All caught up!</div><div>No goal sheets pending approval.</div></div>`;
+  return`
+  <h1 class="page-title">Approval Queue <span style="color:var(--amber)">(${ts.length})</span></h1>
+  <div class="stack">
+  ${ts.map(sheet=>{
+    const emp=USERS.find(u=>u.id===sheet.employeeId);const tw=totalWeight(sheet.goals);
+    return`<div class="card">
+      <div class="row-between" style="margin-bottom:16px">
+        <div class="row-start">
+          ${avatar(emp,'lg')}
+          <div>
+            <div style="font-weight:700;font-size:14px">${emp?.name}</div>
+            <div style="font-size:11px;color:var(--muted)">${emp?.dept} &nbsp;·&nbsp; Submitted ${sheet.submittedAt} &nbsp;·&nbsp; ${sheet.goals.length} goals &nbsp;·&nbsp; Weight: <span style="color:${tw===100?'var(--green)':'var(--amber)'}">${tw}%</span></div>
+          </div>
+        </div>
+        <div class="gap-2">
+          <button class="btn danger sm" data-return-sheet="${sheet.id}">Return</button>
+          <button class="btn primary sm" data-approve-sheet="${sheet.id}">✓ Approve All</button>
+        </div>
+      </div>
+      ${sheet.goals.map(g=>{
+        const isEditing=STATE.editInline[g.id];
+        if(isEditing)return`<div class="goal-row" style="margin-bottom:8px">
+          <div class="form-grid cols-3" style="margin-bottom:10px">
+            <div class="field"><label>Target</label><input id="il-target-${g.id}" type="number" value="${g.target}"/></div>
+            <div class="field"><label>Weightage %</label><input id="il-weight-${g.id}" type="number" min="10" value="${g.weightage}"/></div>
+            <div class="field"><label>Status</label><select id="il-status-${g.id}">${['Not Started','On Track','Completed','At Risk'].map(x=>`<option ${x===g.gstatus?'selected':''}>${x}</option>`).join('')}</select></div>
+          </div>
+          <div class="gap-2"><button class="btn primary xs" data-il-save="${g.id}" data-sid="${sheet.id}">Save</button><button class="btn ghost xs" data-il-cancel="${g.id}">Cancel</button></div>
+        </div>`;
+        return`<div class="goal-row" style="margin-bottom:8px;display:flex;align-items:center;gap:12px">
+          <div style="flex:1">
+            <div style="font-size:13px;font-weight:600">${g.title}</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:2px">${g.thrust} &nbsp;·&nbsp; Target: ${g.target} &nbsp;·&nbsp; <span style="color:var(--green)">${g.weightage}% weight</span></div>
+          </div>
+          ${gstatusBadge(g.gstatus)}
+          <button class="inline-edit-btn" data-il-edit="${g.id}">✎ Edit</button>
+        </div>`;
+      }).join('')}
+      <div style="margin-top:12px">
+        <input class="return-note" data-sid="${sheet.id}" placeholder="Return note / feedback (optional)..." style="width:100%;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:12px;color:var(--text)" value="${STATE.returnNote[sheet.id]||''}"/>
+      </div>
+    </div>`;
+  }).join('')}
+  </div>`;
+}
+
+function renderTeamGoals(){
+  const team=getMyTeam();const ts=getTeamSheets();
+  if(!STATE.selEmp)STATE.selEmp=team[0]?.id;
+  const selS=ts.find(s=>s.employeeId===STATE.selEmp);
+  const selEmp=team.find(u=>u.id===STATE.selEmp);
+  return`
+  <h1 class="page-title">Team Goals</h1>
+  <div class="gap-2" style="flex-wrap:wrap;margin-bottom:20px">
+    ${team.map(u=>`<button class="emp-tab ${STATE.selEmp===u.id?'active':''}" data-semp="${u.id}">${u.name.split(' ')[0]}</button>`).join('')}
+  </div>
+  ${selS?`<div class="card">
+    <div class="row-between" style="margin-bottom:16px">
+      <div><div style="font-size:15px;font-weight:700">${selEmp?.name}'s Goals</div><div style="font-size:11px;color:var(--muted);margin-top:2px">${selS.goals.length} goals &nbsp;·&nbsp; ${sheetBadge(selS.status)}</div></div>
+    </div>
+    ${selS.goals.map(g=>`<div style="border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:10px">
+      <div class="row-between" style="margin-bottom:10px">
+        <div><div style="font-weight:600;font-size:13px">${g.title}</div><div style="font-size:11px;color:var(--muted);margin-top:2px">${g.thrust} &nbsp;·&nbsp; Target: ${g.target}</div></div>
+        <span style="font-size:13px;font-weight:700;color:var(--green)">${g.weightage}%</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+        ${QUARTERS.map(q=>{
+          const sc=computeScore(g.uom,g.target,g.acts[q]);
+          return`<div style="text-align:center;background:rgba(255,255,255,.03);border-radius:8px;padding:10px 6px">
+            <div style="font-size:10px;color:var(--muted);margin-bottom:4px">${q}</div>
+            <div style="font-size:13px;font-weight:600;font-family:'JetBrains Mono',monospace">${g.acts[q]!==null&&g.acts[q]!==undefined?g.acts[q]:'—'}</div>
+            <div style="font-size:11px;margin-top:2px">${scoreDisplay(sc)}</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`).join('')}
+  </div>`:
+  `<div class="card empty-state">No goals submitted by ${selEmp?.name} yet.</div>`}`;
+}
+
+function renderMgrCheckin(){
+  const team=getMyTeam();const ts=getTeamSheets();
+  if(!STATE.selEmp)STATE.selEmp=team[0]?.id;
+  const q=STATE.quarter;
+  const selS=ts.find(s=>s.employeeId===STATE.selEmp&&s.status==='approved');
+  const selEmp=team.find(u=>u.id===STATE.selEmp);
+  return`
+  <div class="row-between" style="margin-bottom:20px">
+    <div><h1 class="page-title">Check-in Module</h1><p class="page-sub">Review achievements and log structured check-in comments</p></div>
+    <div class="gap-2">${QUARTERS.map(x=>`<button class="q-tab ${q===x?'active':''}" data-quarter="${x}">${x}</button>`).join('')}</div>
+  </div>
+  <div class="gap-2" style="flex-wrap:wrap;margin-bottom:16px">
+    ${team.map(u=>`<button class="emp-tab ${STATE.selEmp===u.id?'active':''}" data-semp="${u.id}">${u.name.split(' ')[0]}</button>`).join('')}
+  </div>
+  ${selS?`<div class="stack">
+    ${selS.goals.map(g=>{
+      const sc=computeScore(g.uom,g.target,g.acts[q]);
+      const cmtKey=`${g.id}_${q}`;
+      const cmt=STATE.cmtBuf[cmtKey]!==undefined?STATE.cmtBuf[cmtKey]:(g.comments[q]||'');
+      return`<div class="card">
+        <div class="row-between" style="margin-bottom:12px">
+          <div>
+            <div style="font-weight:600;font-size:14px;margin-bottom:2px">${g.title}</div>
+            <div style="font-size:11px;color:var(--muted)">Target: <strong style="color:var(--text)">${g.target}</strong> &nbsp;·&nbsp; ${g.weightage}% weight</div>
+          </div>
+          <div class="checkin-score">
+            <div style="font-size:10px;color:var(--muted);margin-bottom:4px">${q} Actual</div>
+            <div style="font-size:22px;font-weight:700;font-family:'JetBrains Mono',monospace">${g.acts[q]!==null&&g.acts[q]!==undefined?g.acts[q]:'—'}</div>
+            ${sc!==null?`<div style="font-size:11px;font-weight:600" class="${scoreClass(parseFloat(sc))}">${sc}% score</div>`:''}
+          </div>
+        </div>
+        <div class="field">
+          <label>Check-in Comment for ${q}</label>
+          <textarea class="cmt-area" data-goal="${g.id}" data-quarter="${q}" placeholder="Document your check-in discussion...">${cmt}</textarea>
+        </div>
+        <button class="btn primary sm" data-save-cmt="${g.id}" data-sid="${selS.id}" data-quarter="${q}">Save Comment</button>
+      </div>`;
+    }).join('')}
+  </div>`:
+  `<div class="card empty-state">No approved goals for ${selEmp?.name}.</div>`}`;
+}
+
+
+// ══════════════════════════════════════════════════════════════
+// BACKEND ABSTRACTION LAYER (Supabase / Firebase / Appwrite)
+// ══════════════════════════════════════════════════════════════
+/*
+  In a real deployment, swap STATE.sheets / STATE.audit / STATE.sharedKpis
+  reads/writes with calls to your chosen backend.
+
+  Supabase  → supabase.from('sheets').select() / .upsert()
+  Firebase  → db.collection('sheets').doc(id).set(data)
+  Appwrite  → databases.createDocument(DB_ID, 'sheets', id, data)
+
+  The functions below are stubs; each logs what it would do.
+  Set STATE.backendMode to activate the correct path.
+*/
+const DB = {
+  async save(table, id, data){
+    if(STATE.backendMode==='local') return; // no-op; STATE is source of truth
+    console.log(`[${STATE.backendMode}] WRITE ${table}/${id}`, data);
+    /* Supabase: await supabase.from(table).upsert({id,...data}) */
+    /* Firebase: await db.doc(\`\${table}/\${id}\`).set(data)    */
+    /* Appwrite: await databases.updateDocument(DB_ID,table,id,data) */
+  },
+  async load(table){
+    if(STATE.backendMode==='local') return null;
+    console.log(`[${STATE.backendMode}] READ ${table}`);
+    /* Supabase: const {data}=await supabase.from(table).select('*'); return data */
+    /* Firebase: const snap=await db.collection(table).get(); return snap.docs.map(d=>d.data()) */
+    /* Appwrite: const r=await databases.listDocuments(DB_ID,table); return r.documents */
+    return null;
+  },
+  async subscribe(table, callback){
+    if(STATE.backendMode==='local') return;
+    console.log(`[${STATE.backendMode}] SUBSCRIBE ${table}`);
+    /* Supabase:  supabase.channel(table).on('postgres_changes',{event:'*',schema:'public',table},callback).subscribe() */
+    /* Firebase:  db.collection(table).onSnapshot(snap=>callback(snap.docs.map(d=>d.data()))) */
+    /* Appwrite:  client.subscribe(\`databases.*.collections.\${table}.documents\`,callback) */
+  }
+};
+
+// ── Auth stubs ──
+const Auth = {
+  async signInWithMicrosoft(){
+    /* Supabase:  await supabase.auth.signInWithOAuth({provider:'azure'}) */
+    /* Firebase:  await signInWithPopup(auth, new OAuthProvider('microsoft.com')) */
+    /* Appwrite:  account.createOAuth2Session('microsoft', successUrl, failureUrl) */
+    console.log('[Auth] Microsoft SSO initiated');
+  },
+  async signOut(){
+    /* Supabase:  await supabase.auth.signOut() */
+    /* Firebase:  await auth.signOut()          */
+    /* Appwrite:  await account.deleteSession('current') */
+  }
+};
+
+// ══════════════════════════════════════════════════════════════
+// SHARED / PUSHED KPI GOALS — EMPLOYEE VIEW
+// ══════════════════════════════════════════════════════════════
+function getMySharedKpis(){
+  return STATE.sharedKpis.filter(k=>k.recipients.includes(STATE.user.id)&&k.cycle===CYCLE);
+}
+function getMySharedWeightage(kpi){
+  return kpi.weightages[STATE.user.id]||kpi.weightages[kpi.recipients[0]]||20;
+}
+
+function renderEmpSharedGoals(){
+  const kpis=getMySharedKpis();
+  const u=STATE.user;
+  return`
+  <div class="row-between" style="margin-bottom:20px">
+    <div>
+      <h1 class="page-title">Shared / Pushed KPIs</h1>
+      <p class="page-sub">Department KPIs pushed by your manager — Title and Target are read-only</p>
+    </div>
+  </div>
+  ${kpis.length===0?`<div class="card empty-state"><div class="empty-icon">⊛</div><div style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:6px">No shared goals yet</div><div>Your manager hasn't pushed any department KPIs for this cycle.</div></div>`:''}
+  <div class="stack">
+  ${kpis.map(kpi=>{
+    const isPrimary=kpi.primaryOwner===u.id;
+    const myW=getMySharedWeightage(kpi);
+    const sc=computeScore(kpi.uom,kpi.target,kpi.acts.Q1);
+    const editing=STATE.editInline['kpi_'+kpi.id];
+    const wBuf=STATE.editInlineBuf['kpi_w_'+kpi.id];
+    return`<div class="card" style="border-color:rgba(59,130,246,.25)">
+      <div class="shared-goal-banner">
+        <span>⊛</span>
+        <span style="font-weight:600">Shared KPI — pushed by ${getUser(kpi.pushedBy)?.name||'Manager'}</span>
+        <span class="shared-badge" style="margin-left:auto">Shared</span>
+        ${isPrimary?`<span class="shared-badge" style="background:rgba(24,217,139,.15);color:var(--green);border-color:rgba(24,217,139,.3)">Primary Owner</span>`:''}
+      </div>
+      <div class="row-between" style="margin-bottom:10px">
+        <div>
+          <div style="font-weight:700;font-size:15px;margin-bottom:4px">${kpi.title} <span style="font-size:11px;color:var(--muted);font-weight:400">— read-only</span></div>
+          <div style="font-size:11px;color:var(--muted)">${kpi.thrust} &nbsp;·&nbsp; ${uomLabel(kpi.uom)} &nbsp;·&nbsp; Target: <strong style="color:var(--text)">${kpi.target}</strong></div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:10px;color:var(--muted);margin-bottom:4px">Q1 Score</div>
+          <div style="font-size:22px;font-weight:700;font-family:'JetBrains Mono',monospace">${scoreDisplay(sc)}</div>
+        </div>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:12px">${kpi.desc}</div>
+      <div style="display:flex;align-items:center;gap:12px;padding:12px;background:rgba(255,255,255,.03);border-radius:8px;margin-bottom:12px">
+        <div style="flex:1">
+          <div style="font-size:11px;color:var(--muted);margin-bottom:4px">YOUR WEIGHTAGE</div>
+          ${editing?`<div style="display:flex;align-items:center;gap:8px">
+            <input id="kpi-w-${kpi.id}" type="number" min="10" max="100" value="${wBuf!==undefined?wBuf:myW}" style="width:70px;background:rgba(255,255,255,.06);border:1px solid var(--border2);border-radius:6px;padding:5px 8px;font-size:13px;color:var(--text);outline:none"/>
+            <span style="font-size:13px;color:var(--muted)">%</span>
+            <button class="btn primary xs" data-save-kpi-w="${kpi.id}">Save</button>
+            <button class="btn ghost xs" data-cancel-kpi-w="${kpi.id}">Cancel</button>
+          </div>`:
+          `<div style="display:flex;align-items:center;gap:10px">
+            <span style="font-size:20px;font-weight:700;font-family:'JetBrains Mono',monospace;color:var(--green)">${myW}%</span>
+            <button class="btn secondary xs" data-edit-kpi-w="${kpi.id}" data-kpi-cur="${myW}">Edit Weightage</button>
+          </div>`}
+        </div>
+        <div style="font-size:11px;color:var(--muted);border-left:1px solid var(--border);padding-left:12px">
+          <div style="margin-bottom:4px">Recipients: <strong style="color:var(--text)">${kpi.recipients.length}</strong></div>
+          <div>Pushed: <strong style="color:var(--text)">${kpi.pushedAt}</strong></div>
+        </div>
+      </div>
+      ${isPrimary?`<div class="alert info" style="margin-bottom:12px;font-size:12px">📌 As primary owner, your actual updates sync across all linked goal sheets automatically.</div>
+      <div style="display:flex;align-items:flex-end;gap:12px">
+        <div class="field" style="flex:1;margin-bottom:0">
+          <label>Q1 Actual (syncs to all recipients)</label>
+          <input class="kpi-act-input" data-kpi="${kpi.id}" type="${kpi.uom==='timeline'?'date':'number'}" placeholder="Enter actual..." value="${kpi.acts.Q1!==null&&kpi.acts.Q1!==undefined?kpi.acts.Q1:''}"/>
+        </div>
+        <button class="btn primary sm" data-save-kpi-act="${kpi.id}">Sync Actual ⊛</button>
+      </div>`:
+      `<div class="alert" style="background:rgba(59,130,246,.06);border:1px solid rgba(59,130,246,.15);color:var(--blue);font-size:12px">📌 Actuals are entered by ${getUser(kpi.primaryOwner)?.name} (primary owner) and sync here automatically.</div>`}
+    </div>`;
+  }).join('')}`;
+}
+
+// ══════════════════════════════════════════════════════════════
+// PUSH KPI — MANAGER VIEW
+// ══════════════════════════════════════════════════════════════
+function renderPushKpi(){
+  const team=getMyTeam();
+  const pushed=STATE.sharedKpis.filter(k=>k.pushedBy===STATE.user.id&&k.cycle===CYCLE);
+  const pf=STATE.pushForm;
+  return`
+  <h1 class="page-title">Push KPI Goals</h1>
+  <p class="page-sub">Push a department KPI to one or more team members. Recipients can only adjust weightage.</p>
+
+  <div class="card" style="margin-bottom:20px">
+    <div class="section-title">Create New Shared KPI</div>
+    <div class="form-grid cols-2">
+      <div class="field span-2"><label>KPI Title * <span style="color:var(--muted);font-weight:400;font-size:10px">(will be read-only for recipients)</span></label>
+        <input id="pf-title" placeholder="e.g. Department NPS Target Q1" value="${pf.title}"/>
+      </div>
+      <div class="field"><label>Thrust Area *</label>
+        <select id="pf-thrust">${['Revenue Growth','Customer Success','Operational Excellence','People Development','Innovation','Compliance & Risk'].map(a=>`<option ${a===pf.thrust?'selected':''}>${a}</option>`).join('')}</select>
+      </div>
+      <div class="field"><label>Unit of Measurement *</label>
+        <select id="pf-uom">${[{v:'min',l:'↑ Higher Better'},{v:'max',l:'↓ Lower Better'},{v:'timeline',l:'📅 Date-based'},{v:'zero',l:'◉ Zero-based'}].map(o=>`<option value="${o.v}" ${o.v===pf.uom?'selected':''}>${o.l}</option>`).join('')}</select>
+      </div>
+      <div class="field"><label>Target * <span style="color:var(--muted);font-weight:400;font-size:10px">(read-only for recipients)</span></label>
+        <input id="pf-target" type="${pf.uom==='timeline'?'date':'number'}" placeholder="Enter target value" value="${pf.target}"/>
+      </div>
+      <div class="field"><label>Primary Owner <span style="color:var(--muted);font-weight:400;font-size:10px">(logs actuals, syncs to all)</span></label>
+        <select id="pf-primary">${team.map(u=>`<option value="${u.id}">${u.name}</option>`).join('')}</select>
+      </div>
+      <div class="field span-2"><label>Description</label>
+        <textarea id="pf-desc" placeholder="Describe this KPI...">${pf.desc}</textarea>
+      </div>
+      <div class="field span-2">
+        <label>Recipients * <span style="color:var(--muted);font-weight:400;font-size:10px">(select team members to push to)</span></label>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px">
+          ${team.map(u=>`<label style="display:flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--border);border-radius:8px;cursor:pointer;background:${(pf.recipients||[]).includes(u.id)?'rgba(24,217,139,.08)':'rgba(255,255,255,.02)'};border-color:${(pf.recipients||[]).includes(u.id)?'rgba(24,217,139,.3)':'var(--border)'}">
+            <input type="checkbox" class="pf-recipient" value="${u.id}" ${(pf.recipients||[]).includes(u.id)?'checked':''} style="accent-color:var(--green)"/>
+            ${avatar(u,'sm')}
+            <span style="font-size:12px;font-weight:600">${u.name}</span>
+          </label>`).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="gap-2" style="justify-content:flex-end;margin-top:4px">
+      <button class="btn primary" id="push-kpi-btn">⊛ Push KPI to Recipients</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">Pushed KPIs This Cycle <span style="color:var(--muted);font-weight:400;font-size:12px">(${pushed.length} total)</span></div>
+    ${pushed.length===0?`<div class="empty-state" style="padding:30px">No KPIs pushed yet.</div>`:''}
+    ${pushed.map(kpi=>{
+      const sc=computeScore(kpi.uom,kpi.target,kpi.acts.Q1);
+      return`<div style="padding:14px;border:1px solid rgba(59,130,246,.2);border-radius:10px;margin-bottom:10px">
+        <div class="row-between" style="margin-bottom:8px">
+          <div>
+            <div style="font-weight:600;font-size:13px;margin-bottom:2px">${kpi.title}</div>
+            <div style="font-size:11px;color:var(--muted)">${kpi.thrust} &nbsp;·&nbsp; Target: ${kpi.target} &nbsp;·&nbsp; Pushed ${kpi.pushedAt}</div>
+          </div>
+          ${scoreDisplay(sc)}
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">
+          ${kpi.recipients.map(rid=>{
+            const u=getUser(rid);
+            const w=kpi.weightages[rid]||'—';
+            const isPrimary=kpi.primaryOwner===rid;
+            return`<div style="display:flex;align-items:center;gap:6px;padding:4px 10px;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:20px">
+              ${avatar(u||{avatar:'?',role:'employee'},'sm')}
+              <span style="font-size:11px;font-weight:600">${u?.name||rid}</span>
+              <span style="font-size:10px;color:var(--green)">${w}% wt</span>
+              ${isPrimary?`<span class="shared-badge">Owner</span>`:''}
+            </div>`;
+          }).join('')}
+        </div>
+        <div style="font-size:11px;color:var(--muted)">Q1 Actual: <span class="mono">${kpi.acts.Q1!==null&&kpi.acts.Q1!==undefined?kpi.acts.Q1:'—'}</span></div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+// ══════════════════════════════════════════════════════════════
+// ADMIN SHARED GOALS VIEW
+// ══════════════════════════════════════════════════════════════
+function renderAdminSharedGoals(){
+  const all=STATE.sharedKpis.filter(k=>k.cycle===CYCLE);
+  return`
+  <h1 class="page-title">Shared Goals — Org Overview</h1>
+  <p class="page-sub">All department KPIs pushed across the org this cycle</p>
+  <div class="grid-3" style="margin-bottom:20px">
+    ${statCard('Total Shared KPIs',all.length,'across all depts','var(--blue)')}
+    ${statCard('Depts Covered',[...new Set(all.map(k=>k.dept))].length,'unique departments','var(--purple)')}
+    ${statCard('Recipients',all.reduce((s,k)=>s+k.recipients.length,0),'employee-goal links','var(--green)')}
+  </div>
+  ${all.length===0?`<div class="card empty-state"><div class="empty-icon">⊛</div><div>No shared KPIs this cycle.</div></div>`:''}
+  <div class="stack">
+  ${all.map(kpi=>{
+    const mgr=getUser(kpi.pushedBy);
+    const sc=computeScore(kpi.uom,kpi.target,kpi.acts.Q1);
+    return`<div class="card" style="border-color:rgba(59,130,246,.2)">
+      <div class="row-between" style="margin-bottom:10px">
+        <div class="row-start">
+          <span style="font-size:22px">⊛</span>
+          <div>
+            <div style="font-weight:700;font-size:14px">${kpi.title}</div>
+            <div style="font-size:11px;color:var(--muted)">Pushed by ${mgr?.name||'?'} &nbsp;·&nbsp; ${kpi.thrust} &nbsp;·&nbsp; Target: ${kpi.target} &nbsp;·&nbsp; ${kpi.pushedAt}</div>
+          </div>
+        </div>
+        <div style="text-align:right">
+          ${scoreDisplay(sc)}
+          <div style="font-size:10px;color:var(--muted);margin-top:2px">Q1 score</div>
+        </div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">
+        ${kpi.recipients.map(rid=>{
+          const u=getUser(rid);const w=kpi.weightages[rid]||'—';const isPrimary=kpi.primaryOwner===rid;
+          return`<div style="display:flex;align-items:center;gap:5px;padding:4px 10px;background:rgba(255,255,255,.04);border:1px solid ${isPrimary?'rgba(24,217,139,.3)':'var(--border)'};border-radius:20px">
+            ${avatar(u||{avatar:'?',role:'employee'},'sm')}
+            <span style="font-size:11px;font-weight:600">${u?.name||rid}</span>
+            <span style="font-size:10px;color:var(--green)">${w}%</span>
+            ${isPrimary?`<span class="shared-badge">Owner</span>`:''}
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  }).join('')}
+  </div>`;
+}
+
+
+// ══════════════════════════════════════════════════════════════
+// 5.4 ANALYTICS MODULE
+// ══════════════════════════════════════════════════════════════
+function renderAnalytics(){
+  const at=STATE.analyticsTab;
+  const tabs=[
+    {id:'overview',label:'Overview'},
+    {id:'qoq',label:'QoQ Trends'},
+    {id:'heatmap',label:'Completion Heatmap'},
+    {id:'distribution',label:'Goal Distribution'},
+    {id:'mgr-effectiveness',label:'Manager Effectiveness'},
+  ];
+  // Only show mgr-effectiveness to admin
+  const visibleTabs=STATE.user.role==='admin'?tabs:tabs.filter(t=>t.id!=='mgr-effectiveness');
+  return`
+  <h1 class="page-title">Analytics</h1>
+  <p class="page-sub">Quarter-on-Quarter trends, heatmaps, and distribution insights</p>
+  <div class="gap-2" style="flex-wrap:wrap;margin-bottom:20px">
+    ${visibleTabs.map(t=>`<button class="q-tab ${at===t.id?'active':''}" data-atab="${t.id}">${t.label}</button>`).join('')}
+  </div>
+  ${at==='overview'?renderAnalyticsOverview():
+    at==='qoq'?renderQoQTrends():
+    at==='heatmap'?renderHeatmap():
+    at==='distribution'?renderDistribution():
+    renderMgrEffectiveness()}`;
+}
+
+function renderAnalyticsOverview(){
+  const allSheets=STATE.sheets;
+  const allGoals=allSheets.flatMap(s=>s.goals||[]);
+  const emps=USERS.filter(u=>u.role==='employee');
+  const approved=allSheets.filter(s=>s.status==='approved').length;
+  const goalsWithQ1=allGoals.filter(g=>g.acts.Q1!==null&&g.acts.Q1!==undefined).length;
+  const avgScore=allGoals.filter(g=>g.acts.Q1!==null&&g.acts.Q1!==undefined).reduce((acc,g)=>{
+    const s=computeScore(g.uom,g.target,g.acts.Q1);return acc+(s?parseFloat(s):0);
+  },0)/(goalsWithQ1||1);
+  const onTrack=allGoals.filter(g=>g.gstatus==='On Track'||g.gstatus==='Completed').length;
+
+  // Dept-level completion
+  const depts=[...new Set(USERS.filter(u=>u.role==='employee').map(u=>u.dept))];
+  const deptStats=depts.map(d=>{
+    const empIds=USERS.filter(u=>u.dept===d&&u.role==='employee').map(u=>u.id);
+    const total=empIds.length;
+    const app=allSheets.filter(s=>empIds.includes(s.employeeId)&&s.status==='approved').length;
+    return{dept:d,total,approved:app,pct:total?Math.round((app/total)*100):0};
+  });
+
+  return`
+  <div class="grid-4" style="margin-bottom:20px">
+    ${statCard('Submission Rate',Math.round((allSheets.length/emps.length)*100)+'%','vs employees')}
+    ${statCard('Approval Rate',Math.round((approved/emps.length)*100)+'%','goal sheets approved',approved>0?'var(--green)':'var(--amber)')}
+    ${statCard('Q1 Check-ins',goalsWithQ1+'/'+allGoals.length,'goals with actuals','var(--blue)')}
+    ${statCard('Avg Q1 Score',avgScore.toFixed(1)+'%','across all goals',avgScore>=80?'var(--green)':avgScore>=60?'var(--amber)':'var(--red)')}
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="section-title">Department Completion Rate</div>
+      <div class="chart-bar-wrap">
+        ${deptStats.map(d=>`<div class="chart-bar-row">
+          <div class="chart-bar-label">${d.dept}</div>
+          <div class="chart-bar-track"><div class="chart-bar-fill" style="width:${d.pct}%;background:${d.pct===100?'var(--green)':d.pct>=50?'var(--amber)':'var(--red)'}"></div></div>
+          <div class="chart-bar-val" style="color:${d.pct===100?'var(--green)':d.pct>=50?'var(--amber)':'var(--red)'}">${d.pct}%</div>
+        </div>`).join('')}
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-title">Goal Status Distribution</div>
+      ${['On Track','Not Started','At Risk','Completed'].map(st=>{
+        const cnt=allGoals.filter(g=>g.gstatus===st).length;
+        const pct=allGoals.length?Math.round((cnt/allGoals.length)*100):0;
+        const col=st==='On Track'?'var(--green)':st==='Completed'?'var(--blue)':st==='At Risk'?'var(--red)':'var(--muted)';
+        return`<div class="chart-bar-row" style="margin-bottom:8px">
+          <div class="chart-bar-label">${st}</div>
+          <div class="chart-bar-track"><div class="chart-bar-fill" style="width:${pct}%;background:${col}"></div></div>
+          <div class="chart-bar-val" style="color:${col}">${cnt}</div>
+        </div>`;
+      }).join('')}
+      <div style="margin-top:14px;font-size:11px;color:var(--muted)">${onTrack} of ${allGoals.length} goals are on track or completed (${allGoals.length?Math.round((onTrack/allGoals.length)*100):0}%)</div>
+    </div>
+  </div>`;
+}
+
+function renderQoQTrends(){
+  // Build current cycle per-employee data
+  const rows=[];
+  STATE.sheets.forEach(s=>{
+    s.goals?.forEach(g=>{
+      const scores=QUARTERS.map(q=>{
+        const sc=computeScore(g.uom,g.target,g.acts[q]);
+        return sc!==null?parseFloat(sc):null;
+      });
+      rows.push({empId:s.employeeId,dept:USERS.find(u=>u.id===s.employeeId)?.dept,thrust:g.thrust,scores,weightage:g.weightage,title:g.title});
+    });
+  });
+
+  // Previous cycle historical averages by dept
+  const prevByDept={};
+  HIST['2024–25'].forEach(h=>{
+    const d=USERS.find(u=>u.id===h.empId)?.dept||'Unknown';
+    if(!prevByDept[d])prevByDept[d]={q1:0,q2:0,q3:0,q4:0,cnt:0};
+    prevByDept[d].q1+=h.q1Score;prevByDept[d].q2+=h.q2Score;
+    prevByDept[d].q3+=h.q3Score;prevByDept[d].q4+=h.q4Score;prevByDept[d].cnt++;
+  });
+
+  const depts=[...new Set(rows.map(r=>r.dept).filter(Boolean))];
+
+  return`
+  <div class="grid-2" style="margin-bottom:16px">
+    ${depts.map(dept=>{
+      const deptRows=rows.filter(r=>r.dept===dept);
+      const qAvg=QUARTERS.map((_,qi)=>{
+        const vals=deptRows.map(r=>r.scores[qi]).filter(v=>v!==null);
+        return vals.length?Math.round(vals.reduce((a,b)=>a+b,0)/vals.length):null;
+      });
+      const prev=prevByDept[dept];
+      const prevAvg=prev?[Math.round(prev.q1/prev.cnt),Math.round(prev.q2/prev.cnt),Math.round(prev.q3/prev.cnt),Math.round(prev.q4/prev.cnt)]:null;
+      const maxH=100;
+      return`<div class="card">
+        <div class="section-title">${dept} — QoQ Score Trend</div>
+        <div style="display:flex;align-items:flex-end;gap:14px;height:100px;margin-bottom:8px">
+          ${QUARTERS.map((q,qi)=>{
+            const cur=qAvg[qi];const prv=prevAvg?prevAvg[qi]:null;
+            return`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%">
+              <div style="flex:1;width:100%;display:flex;align-items:flex-end;gap:3px;justify-content:center">
+                ${prv!==null?`<div style="width:10px;background:rgba(107,132,158,.3);border-radius:2px 2px 0 0;height:${Math.round((prv/maxH)*100)}%" title="${prv}% prev cycle"></div>`:''}
+                ${cur!==null?`<div style="width:10px;background:${cur>=80?'var(--green)':cur>=60?'var(--amber)':'var(--red)'};border-radius:2px 2px 0 0;height:${Math.round((cur/maxH)*100)}%" title="${cur}%"></div>`:`<div style="width:10px;background:var(--faint);border-radius:2px 2px 0 0;height:10px"></div>`}
+              </div>
+              <div style="font-size:10px;color:var(--muted)">${q}</div>
+              ${cur!==null?`<div style="font-size:10px;font-weight:700;font-family:'JetBrains Mono',monospace;color:${cur>=80?'var(--green)':cur>=60?'var(--amber)':'var(--red)'}">${cur}%</div>`:`<div style="font-size:10px;color:var(--muted)">—</div>`}
+            </div>`;
+          }).join('')}
+        </div>
+        <div style="display:flex;gap:12px;font-size:10px;color:var(--muted);margin-top:4px">
+          <span style="display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;background:var(--green);border-radius:2px;display:inline-block"></span>Current (${CYCLE})</span>
+          <span style="display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;background:rgba(107,132,158,.4);border-radius:2px;display:inline-block"></span>Previous (2024–25)</span>
+        </div>
+      </div>`;
+    }).join('')}
+  </div>
+  <div class="card">
+    <div class="section-title">Individual Goal Score Timeline — ${CYCLE}</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Employee</th><th>Goal</th><th>Thrust</th><th style="text-align:right">Q1</th><th style="text-align:right">Q2</th><th style="text-align:right">Q3</th><th style="text-align:right">Q4</th></tr></thead>
+        <tbody>
+          ${rows.map(r=>`<tr>
+            <td>${getEmpName(r.empId)}</td>
+            <td style="max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${r.title}</td>
+            <td>${r.thrust}</td>
+            ${r.scores.map(sc=>`<td class="mono" style="text-align:right">${sc!==null?`<span class="${scoreClass(sc)}">${sc.toFixed(1)}%</span>`:'—'}</td>`).join('')}
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+function renderHeatmap(){
+  const emps=USERS.filter(u=>u.role==='employee');
+  // Build completion matrix: rows=employees, cols=quarters
+  const matrix=emps.map(emp=>{
+    const s=STATE.sheets.find(sh=>sh.employeeId===emp.id);
+    const totGoals=s?.goals?.length||0;
+    const vals=QUARTERS.map(q=>{
+      if(!s||!totGoals)return null;
+      const done=s.goals.filter(g=>g.acts[q]!==null&&g.acts[q]!==undefined).length;
+      return totGoals?Math.round((done/totGoals)*100):0;
+    });
+    return{emp,vals,status:s?.status||'none'};
+  });
+
+  function heatColor(val){
+    if(val===null)return'rgba(255,255,255,.04)';
+    if(val===0)return'rgba(239,68,68,.15)';
+    if(val<50)return'rgba(245,158,11,.25)';
+    if(val<100)return'rgba(245,158,11,.4)';
+    return'rgba(24,217,139,.35)';
+  }
+  function heatText(val){
+    if(val===null)return'color:var(--muted)';
+    if(val===0)return'color:var(--red)';
+    if(val<100)return'color:var(--amber)';
+    return'color:var(--green)';
+  }
+
+  // Thrust-area completion heatmap
+  const thrustMatrix=THRUST.map(th=>{
+    const goals=STATE.sheets.flatMap(s=>s.goals?.filter(g=>g.thrust===th)||[]);
+    const qVals=QUARTERS.map(q=>{
+      if(!goals.length)return null;
+      const done=goals.filter(g=>g.acts[q]!==null&&g.acts[q]!==undefined).length;
+      return Math.round((done/goals.length)*100);
+    });
+    return{thrust:th,goals:goals.length,qVals};
+  }).filter(r=>r.goals>0);
+
+  return`
+  <div class="grid-2" style="margin-bottom:16px">
+    <div class="card">
+      <div class="section-title">Employee × Quarter Check-in Heatmap</div>
+      <div style="display:grid;grid-template-columns:140px repeat(4,1fr);gap:4px;margin-bottom:4px">
+        <div></div>
+        ${QUARTERS.map(q=>`<div style="text-align:center;font-size:10px;color:var(--muted);font-weight:600">${q}</div>`).join('')}
+      </div>
+      ${matrix.map(row=>`<div style="display:grid;grid-template-columns:140px repeat(4,1fr);gap:4px;margin-bottom:4px;align-items:center">
+        <div style="font-size:11px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${row.emp.name.split(' ')[0]}</div>
+        ${row.vals.map(v=>`<div style="border-radius:6px;padding:8px 4px;text-align:center;background:${heatColor(v)};font-size:11px;font-weight:700;font-family:'JetBrains Mono',monospace;${heatText(v)}">${v!==null?v+'%':'—'}</div>`).join('')}
+      </div>`).join('')}
+      <div style="display:flex;gap:12px;margin-top:12px;font-size:10px;color:var(--muted);flex-wrap:wrap">
+        <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;background:rgba(24,217,139,.35);border-radius:2px;display:inline-block"></span>100% complete</span>
+        <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;background:rgba(245,158,11,.4);border-radius:2px;display:inline-block"></span>Partial</span>
+        <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;background:rgba(239,68,68,.15);border-radius:2px;display:inline-block"></span>Not started</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-title">Thrust Area × Quarter Completion</div>
+      <div style="display:grid;grid-template-columns:1fr repeat(4,40px);gap:4px;margin-bottom:4px">
+        <div></div>
+        ${QUARTERS.map(q=>`<div style="text-align:center;font-size:10px;color:var(--muted);font-weight:600">${q}</div>`).join('')}
+      </div>
+      ${thrustMatrix.map(row=>`<div style="display:grid;grid-template-columns:1fr repeat(4,40px);gap:4px;margin-bottom:4px;align-items:center">
+        <div style="font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${row.thrust} <span style="color:var(--border2)">(${row.goals})</span></div>
+        ${row.qVals.map(v=>`<div style="border-radius:4px;padding:5px 2px;text-align:center;background:${heatColor(v)};font-size:10px;font-weight:700;font-family:'JetBrains Mono',monospace;${heatText(v)}">${v!==null?v+'%':'—'}</div>`).join('')}
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function renderDistribution(){
+  const allGoals=STATE.sheets.flatMap(s=>s.goals||[]);
+
+  // By thrust
+  const thrustCounts={};
+  THRUST.forEach(t=>thrustCounts[t]=0);
+  allGoals.forEach(g=>{thrustCounts[g.thrust]=(thrustCounts[g.thrust]||0)+1});
+  const maxThrust=Math.max(...Object.values(thrustCounts),1);
+
+  // By UoM
+  const uomCounts={};
+  UOM.forEach(u=>uomCounts[u.value]=0);
+  allGoals.forEach(g=>{uomCounts[g.uom]=(uomCounts[g.uom]||0)+1});
+
+  // By weightage bracket
+  const wBrackets={'10–20%':0,'21–30%':0,'31–50%':0,'51–100%':0};
+  allGoals.forEach(g=>{
+    if(g.weightage<=20)wBrackets['10–20%']++;
+    else if(g.weightage<=30)wBrackets['21–30%']++;
+    else if(g.weightage<=50)wBrackets['31–50%']++;
+    else wBrackets['51–100%']++;
+  });
+
+  const thrustColors=['var(--green)','var(--blue)','var(--amber)','var(--purple)','var(--teal)','var(--red)'];
+  const uomColors={min:'var(--green)',max:'var(--amber)',timeline:'var(--blue)',zero:'var(--purple)'};
+  const uomLabels2={min:'↑ Higher Better',max:'↓ Lower Better',timeline:'📅 Date-based',zero:'◉ Zero-based'};
+
+  return`
+  <div class="grid-2" style="margin-bottom:16px">
+    <div class="card">
+      <div class="section-title">Goals by Thrust Area</div>
+      <div class="chart-bar-wrap">
+        ${Object.entries(thrustCounts).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]).map(([area,cnt],i)=>`
+          <div class="chart-bar-row">
+            <div class="chart-bar-label">${area}</div>
+            <div class="chart-bar-track"><div class="chart-bar-fill" style="width:${Math.round((cnt/maxThrust)*100)}%;background:${thrustColors[i%thrustColors.length]}"></div></div>
+            <div class="chart-bar-val" style="color:${thrustColors[i%thrustColors.length]}">${cnt}</div>
+          </div>`).join('')}
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-title">Goals by Unit of Measurement</div>
+      <div class="chart-bar-wrap" style="margin-bottom:16px">
+        ${Object.entries(uomCounts).filter(([,v])=>v>0).map(([uom,cnt])=>`
+          <div class="chart-bar-row">
+            <div class="chart-bar-label">${uomLabels2[uom]||uom}</div>
+            <div class="chart-bar-track"><div class="chart-bar-fill" style="width:${Math.round((cnt/Math.max(...Object.values(uomCounts),1))*100)}%;background:${uomColors[uom]||'var(--muted)'}"></div></div>
+            <div class="chart-bar-val" style="color:${uomColors[uom]||'var(--muted)'}">${cnt}</div>
+          </div>`).join('')}
+      </div>
+      <div class="section-title" style="margin-top:8px">Goals by Weightage Bracket</div>
+      <div class="chart-bar-wrap">
+        ${Object.entries(wBrackets).filter(([,v])=>v>0).map(([label,cnt])=>`
+          <div class="chart-bar-row">
+            <div class="chart-bar-label">${label}</div>
+            <div class="chart-bar-track"><div class="chart-bar-fill" style="width:${Math.round((cnt/Math.max(...Object.values(wBrackets),1))*100)}%;background:var(--blue)"></div></div>
+            <div class="chart-bar-val" style="color:var(--blue)">${cnt}</div>
+          </div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderMgrEffectiveness(){
+  const mgrs=USERS.filter(u=>u.role==='manager');
+  const stats=mgrs.map(mgr=>{
+    const team=USERS.filter(u=>u.managerId===mgr.id);
+    const teamSheets=STATE.sheets.filter(s=>team.map(u=>u.id).includes(s.employeeId));
+    const submitted=teamSheets.filter(s=>s.status!=='draft').length;
+    const approved=teamSheets.filter(s=>s.status==='approved').length;
+    const checkins=teamSheets.flatMap(s=>s.goals||[]).filter(g=>g.acts.Q1!==null&&g.acts.Q1!==undefined).length;
+    const totalGoals=teamSheets.flatMap(s=>s.goals||[]).length;
+    const comments=teamSheets.flatMap(s=>s.goals||[]).filter(g=>g.comments.Q1).length;
+    const approvalRate=submitted?Math.round((approved/submitted)*100):0;
+    const checkinRate=totalGoals?Math.round((checkins/totalGoals)*100):0;
+    const commentRate=totalGoals?Math.round((comments/totalGoals)*100):0;
+    return{mgr,team,submitted,approved,approvalRate,checkinRate,commentRate,totalGoals};
+  });
+  return`
+  <div class="card" style="margin-bottom:16px">
+    <div class="section-title">Manager Effectiveness Dashboard</div>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:16px">Approval rate, check-in completion, and comment coverage across L1 managers</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>Manager</th><th>Team Size</th>
+          <th style="text-align:right">Sheets Submitted</th>
+          <th style="text-align:right">Approved</th>
+          <th style="text-align:right">Approval Rate</th>
+          <th style="text-align:right">Q1 Check-in Rate</th>
+          <th style="text-align:right">Comment Coverage</th>
+        </tr></thead>
+        <tbody>
+          ${stats.map(s=>`<tr>
+            <td><div style="font-weight:600">${s.mgr.name}</div><div style="font-size:10px;color:var(--muted)">${s.mgr.dept}</div></td>
+            <td class="mono">${s.team.length}</td>
+            <td class="mono" style="text-align:right">${s.submitted}</td>
+            <td class="mono" style="text-align:right">${s.approved}</td>
+            <td style="text-align:right"><span class="mono ${s.approvalRate===100?'score-good':s.approvalRate>=50?'score-ok':'score-bad'}">${s.approvalRate}%</span></td>
+            <td style="text-align:right"><span class="mono ${s.checkinRate===100?'score-good':s.checkinRate>=50?'score-ok':'score-bad'}">${s.checkinRate}%</span></td>
+            <td style="text-align:right"><span class="mono ${s.commentRate>=80?'score-good':s.commentRate>=40?'score-ok':'score-bad'}">${s.commentRate}%</span></td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="grid-2">
+    ${stats.map(s=>`<div class="card">
+      <div class="row-start" style="margin-bottom:14px">
+        ${avatar(s.mgr,'lg')}
+        <div><div style="font-weight:700;font-size:14px">${s.mgr.name}</div><div style="font-size:11px;color:var(--muted)">${s.team.length} reports &nbsp;·&nbsp; ${s.mgr.dept}</div></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        ${[
+          {label:'Approval Rate',val:s.approvalRate,color:s.approvalRate===100?'var(--green)':s.approvalRate>=50?'var(--amber)':'var(--red)'},
+          {label:'Q1 Check-in Rate',val:s.checkinRate,color:s.checkinRate===100?'var(--green)':s.checkinRate>=50?'var(--amber)':'var(--red)'},
+          {label:'Comment Coverage',val:s.commentRate,color:s.commentRate>=80?'var(--green)':s.commentRate>=40?'var(--amber)':'var(--red)'},
+        ].map(m=>`<div>
+          <div class="row-between" style="margin-bottom:4px">
+            <span style="font-size:11px;color:var(--muted)">${m.label}</span>
+            <span style="font-size:12px;font-weight:700;font-family:'JetBrains Mono',monospace;color:${m.color}">${m.val}%</span>
+          </div>
+          ${pbar(m.val,100,m.color)}
+        </div>`).join('')}
+      </div>
+    </div>`).join('')}
+  </div>`;
+}
+
+// ══════════════════════════════════════════════════════════════
+// ADMIN
+// ══════════════════════════════════════════════════════════════
+function renderAdmin(){
+  const t=STATE.tab;
+  if(t==='org')          return renderOrg();
+  if(t==='reports')      return renderReports();
+  if(t==='analytics')    return renderAnalytics();
+  if(t==='escalation')   return renderEscalation();
+  if(t==='shared-goals-admin') return renderAdminSharedGoals();
+  if(t==='integrations') return renderIntegrations();
+  if(t==='audit')        return renderAudit();
+  return renderAdminDash();
+}
+function renderAdminDash(){
+  const sheets=STATE.sheets;const emps=USERS.filter(u=>u.role==='employee');
+  const approved=sheets.filter(s=>s.status==='approved').length;
+  const submitted=sheets.filter(s=>s.status==='submitted').length;
+  const draft=sheets.filter(s=>s.status==='draft').length;
+  const pct=Math.round((approved/emps.length)*100);
+  const counts={};
+  sheets.forEach(s=>s.goals?.forEach(g=>{counts[g.thrust]=(counts[g.thrust]||0)+1}));
+  const escPending=STATE.escLog.filter(e=>e.status==='pending').length;
+  return`
+  <h1 class="page-title">Admin Overview</h1>
+  <p class="page-sub">Cycle ${CYCLE} — Goal Setting Phase</p>
+  ${escPending>0?`<div class="alert danger" style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center">
+    <span>⚡ ${escPending} active escalation${escPending>1?'s':''} require attention</span>
+    <button class="btn danger sm" data-tab="escalation">View Escalations →</button>
+  </div>`:''}
+  <div class="grid-4" style="margin-bottom:18px">
+    ${statCard('Approved Sheets',approved,pct+'% completion')}
+    ${statCard('Pending Approval',submitted,'With managers',submitted>0?'var(--amber)':'var(--green)')}
+    ${statCard('In Draft',draft,'Not submitted','var(--blue)')}
+    ${statCard('Escalations',escPending,'Pending action',escPending>0?'var(--red)':'var(--green)')}
+  </div>
+  <div class="card" style="margin-bottom:16px">
+    <div class="row-between" style="margin-bottom:8px">
+      <span style="font-size:13px;font-weight:600">Cycle Completion Rate</span>
+      <span style="color:var(--green);font-weight:700;font-family:'JetBrains Mono',monospace">${pct}%</span>
+    </div>
+    ${pbar(pct,100,'var(--green)')}
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="section-title">Thrust Area Distribution</div>
+      ${Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([area,cnt])=>`
+        <div class="row-between" style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,.04)">
+          <span style="font-size:12px">${area}</span>
+          <span class="mono" style="color:var(--green)">${cnt}</span>
+        </div>`).join('')}
+    </div>
+    <div class="card">
+      <div class="section-title">Quick Actions</div>
+      <div class="stack-sm">
+        <button class="btn blue-btn" style="width:100%;justify-content:center" data-tab="analytics">📊 View Analytics Dashboard</button>
+        <button class="btn amber-btn" style="width:100%;justify-content:center" data-tab="escalation">⚡ Manage Escalation Rules</button>
+        <button class="btn secondary" style="width:100%;justify-content:center" data-tab="integrations">🔗 Integrations & Settings</button>
+        <button class="btn secondary" style="width:100%;justify-content:center" id="export-csv">⊞ Export Full CSV Report</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderOrg(){
+  const mgrs=USERS.filter(u=>u.role==='manager');
+  return`
+  <h1 class="page-title">Org Hierarchy &amp; Status</h1>
+  ${STATE.ssoConnected?`<div class="entra-banner" style="margin-bottom:20px">
+    <span class="entra-logo">🔷</span>
+    <div>
+      <div style="font-weight:600;font-size:13px;margin-bottom:2px">Synced from Microsoft Entra ID</div>
+      <div style="font-size:12px;color:var(--muted)">Reporting lines and group memberships are auto-synced from Azure AD. Last sync: Today 08:00 AM</div>
+    </div>
+    <span class="badge teal" style="margin-left:auto">Live Sync</span>
+  </div>`:''}
+  <div class="stack">
+  ${mgrs.map(mgr=>{
+    const reports=USERS.filter(u=>u.managerId===mgr.id);
+    return`<div class="card">
+      <div class="row-start" style="margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border)">
+        ${avatar(mgr,'lg')}
+        <div>
+          <div style="font-weight:700;font-size:14px">${mgr.name} ${STATE.ssoConnected?`<span class="sso-tag">Entra</span>`:''}</div>
+          <div style="font-size:11px;color:var(--muted)">${mgr.dept} Manager &nbsp;·&nbsp; ${mgr.email}</div>
+        </div>
+      </div>
+      ${reports.map(emp=>{
+        const s=STATE.sheets.find(sh=>sh.employeeId===emp.id&&sh.cycle===CYCLE);
+        const q1=s?.goals?.filter(g=>g.acts.Q1!==null&&g.acts.Q1!==undefined).length||0;
+        return`<div style="display:flex;align-items:center;gap:12px;padding:8px 0;padding-left:24px;border-left:2px solid var(--border);margin-left:8px;margin-bottom:6px">
+          ${avatar(emp,'sm')}
+          <div style="flex:1">
+            <div style="font-size:13px;font-weight:600">${emp.name} ${STATE.ssoConnected?`<span class="sso-tag" style="font-size:8px">AD</span>`:''}</div>
+            <div style="font-size:11px;color:var(--muted)">${s?.goals?.length||0} goals &nbsp;·&nbsp; Q1: ${q1}/${s?.goals?.length||0} updated &nbsp;·&nbsp; ${emp.email}</div>
+          </div>
+          ${s?sheetBadge(s.status):badge('No Goals','red')}
+        </div>`;
+      }).join('')}
+    </div>`;
+  }).join('')}
+  </div>`;
+}
+
+function renderReports(){
+  const allGoals=STATE.sheets.flatMap(s=>s.goals?.map(g=>({...g,empId:s.employeeId,sStatus:s.status}))||[]);
+  return`
+  <div class="row-between" style="margin-bottom:20px">
+    <h1 class="page-title">Achievement Report</h1>
+    <button class="btn secondary sm" id="export-csv">⊞ Export CSV</button>
+  </div>
+  <div class="card table-wrap">
+    <table>
+      <thead><tr>
+        <th>Employee</th><th>Goal</th><th>Thrust Area</th><th>UoM</th><th>Target</th>
+        ${QUARTERS.map(q=>`<th style="text-align:right">${q} Actual</th>`).join('')}
+        <th style="text-align:right">Q1 Score</th>
+      </tr></thead>
+      <tbody>
+        ${allGoals.map(g=>{
+          const sc=computeScore(g.uom,g.target,g.acts.Q1);
+          return`<tr>
+            <td>${getEmpName(g.empId)}</td>
+            <td style="font-weight:600;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${g.title}</td>
+            <td>${g.thrust}</td>
+            <td class="mono" style="font-size:10px">${g.uom}</td>
+            <td class="mono" style="text-align:right">${g.target}</td>
+            ${QUARTERS.map(q=>`<td class="mono" style="text-align:right">${g.acts[q]!==null&&g.acts[q]!==undefined?g.acts[q]:'—'}</td>`).join('')}
+            <td style="text-align:right;font-weight:700" class="mono ${scoreClass(sc?parseFloat(sc):null)}">${sc!==null?sc+'%':'—'}</td>
+          </tr>`;
+        }).join('')}
+      </tbody>
+    </table>
+  </div>`;
+}
+
+// ══════════════════════════════════════════════════════════════
+// 5.3 ESCALATION MODULE
+// ══════════════════════════════════════════════════════════════
+function renderEscalation(){
+  const rules=STATE.escRules;
+  const log=STATE.escLog;
+  const pending=log.filter(e=>e.status==='pending').length;
+  const resolved=log.filter(e=>e.status==='resolved').length;
+  return`
+  <h1 class="page-title">Escalation Module</h1>
+  <p class="page-sub">Rule-based auto-escalation for overdue goals, approvals, and check-ins</p>
+  <div class="grid-3" style="margin-bottom:20px">
+    ${statCard('Active Rules',rules.filter(r=>r.active).length,'of '+rules.length+' configured')}
+    ${statCard('Pending Escalations',pending,'Require action',pending>0?'var(--red)':'var(--green)')}
+    ${statCard('Resolved',resolved,'This cycle','var(--green)')}
+  </div>
+
+  <div class="card" style="margin-bottom:20px">
+    <div class="row-between" style="margin-bottom:16px">
+      <div class="section-title" style="margin-bottom:0">Escalation Rules</div>
+      <span style="font-size:12px;color:var(--muted)">Configure triggers and notification chains</span>
+    </div>
+    ${rules.map(rule=>`<div class="esc-rule">
+      <div class="row-between" style="margin-bottom:8px">
+        <div style="flex:1">
+          <div style="font-weight:600;font-size:13px;margin-bottom:3px">${rule.name}</div>
+          <div style="font-size:11px;color:var(--muted)">${rule.desc}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;margin-left:16px">
+          <div style="font-size:11px;color:var(--muted)">Trigger after <strong style="color:var(--text)">${rule.days}</strong> days</div>
+          <label class="toggle" title="Toggle rule">
+            <input type="checkbox" ${rule.active?'checked':''} data-toggle-rule="${rule.id}"/>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:6px">Escalation chain:</div>
+      <div class="esc-chain">
+        ${rule.chain.map((step,i)=>`
+          ${i>0?`<span class="esc-arrow">→</span>`:''}
+          <div class="esc-step">
+            <span style="font-size:13px">${i===0?'👤':i===1?'👥':'⚙️'}</span>
+            <span>${step}</span>
+          </div>`).join('')}
+      </div>
+      <div style="margin-top:10px;display:flex;gap:8px">
+        <button class="btn xs amber-btn" data-fire-esc="${rule.id}">⚡ Simulate Trigger</button>
+      </div>
+    </div>`).join('')}
+  </div>
+
+  <div class="card">
+    <div class="row-between" style="margin-bottom:16px">
+      <div class="section-title" style="margin-bottom:0">Escalation Log <span style="color:var(--muted);font-weight:400;font-size:12px">(${log.length} entries)</span></div>
+    </div>
+    ${log.length===0?`<div class="empty-state" style="padding:30px">No escalations logged yet.</div>`:
+    log.map(e=>`<div class="esc-log-row">
+      <span style="font-size:18px">${e.status==='pending'?'⚡':'✓'}</span>
+      <div style="flex:1">
+        <div style="font-weight:600;font-size:12px;margin-bottom:2px">${e.ruleName} &nbsp; ${badge(e.status==='pending'?'Pending':'Resolved',e.status==='pending'?'red':'green')}</div>
+        <div style="font-size:11px;color:var(--muted)">Target: <strong style="color:var(--text)">${e.targetName}</strong> &nbsp;→&nbsp; Notified: <strong style="color:var(--text)">${e.notifiedName}</strong></div>
+        <div style="font-size:11px;color:var(--muted);margin-top:3px">${e.detail}</div>
+      </div>
+      <div style="flex-shrink:0;text-align:right">
+        <div class="audit-ts">${e.ts}</div>
+        ${e.status==='pending'?`<button class="btn xs green" style="background:rgba(24,217,139,.1);color:var(--green);border:1px solid rgba(24,217,139,.2);border-radius:6px;padding:3px 8px;font-size:10px;font-weight:600;margin-top:4px" data-resolve-esc="${e.id}">Mark Resolved</button>`:''}
+      </div>
+    </div>`).join('')}
+  </div>`;
+}
+
+// ══════════════════════════════════════════════════════════════
+// 5.1 + 5.2 INTEGRATIONS PAGE
+// ══════════════════════════════════════════════════════════════
+function renderIntegrations(){
+  return`
+  <h1 class="page-title">Integrations & Settings</h1>
+  <p class="page-sub">Connect Microsoft Entra ID, Teams, and configure notification preferences</p>
+
+
+  <!-- Backend Integration -->
+  <div class="card" style="margin-bottom:16px">
+    <div class="row-between" style="margin-bottom:14px">
+      <div class="row-start">
+        <span style="font-size:28px">🗄️</span>
+        <div>
+          <div style="font-weight:700;font-size:15px">Backend &amp; Database</div>
+          <div style="font-size:12px;color:var(--muted)">Choose a persistence backend to enable real auth, multi-user sync, and audit durability</div>
+        </div>
+      </div>
+      <span class="badge slate">Demo: In-Memory</span>
+    </div>
+    <div class="grid-3" style="margin-bottom:16px">
+      <div class="goal-row" style="text-align:center;cursor:pointer;transition:border .15s" id="use-supabase">
+        <div style="font-size:24px;margin-bottom:8px">⚡</div>
+        <div style="font-size:13px;font-weight:700;margin-bottom:4px;color:var(--green)">Supabase</div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:8px">PostgreSQL · Row-Level Security · Real-time subscriptions · Auth (Azure AD OAuth)</div>
+        <span class="badge green">Recommended</span>
+      </div>
+      <div class="goal-row" style="text-align:center;cursor:pointer" id="use-firebase">
+        <div style="font-size:24px;margin-bottom:8px">🔥</div>
+        <div style="font-size:13px;font-weight:700;margin-bottom:4px;color:var(--amber)">Firebase</div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:8px">Firestore NoSQL · Real-time listeners · Auth (Microsoft provider) · Free tier generous</div>
+        <span class="badge amber">Popular</span>
+      </div>
+      <div class="goal-row" style="text-align:center;cursor:pointer" id="use-appwrite">
+        <div style="font-size:24px;margin-bottom:8px">☁️</div>
+        <div style="font-size:13px;font-weight:700;margin-bottom:4px;color:var(--blue)">Appwrite</div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:8px">Self-hosted · Open source · Databases + Auth + Realtime · Full data sovereignty</div>
+        <span class="badge blue">Self-Hosted</span>
+      </div>
+    </div>
+    <div class="backend-banner">
+      <span class="backend-logo">📋</span>
+      <div>
+        <div style="font-weight:600;font-size:13px;margin-bottom:3px">Current mode: <span style="color:var(--green);font-family:'JetBrains Mono',monospace" id="backend-mode-label">Local (in-memory)</span></div>
+        <div style="font-size:12px;color:var(--muted)">All data lives in browser state. Switching to a backend enables real persistence, multi-user sync, and enterprise-grade audit trail. See <code style="font-size:11px;background:rgba(255,255,255,.06);padding:1px 5px;border-radius:4px">docs/BACKEND_SETUP.md</code> for integration guide.</div>
+      </div>
+    </div>
+    <div style="margin-top:14px;padding:12px;background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:8px">
+      <div style="font-size:11px;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em;font-weight:600">Schema Preview (Supabase SQL)</div>
+      <pre style="font-size:10px;color:var(--green);font-family:'JetBrains Mono',monospace;line-height:1.6;overflow-x:auto">CREATE TABLE goal_sheets (
+  id uuid PRIMARY KEY, employee_id uuid REFERENCES users,
+  cycle text, status text, submitted_at date, approved_at date
+);
+CREATE TABLE goals (
+  id uuid PRIMARY KEY, sheet_id uuid REFERENCES goal_sheets,
+  title text, thrust text, uom text, target numeric,
+  weightage int, shared_kpi_id uuid REFERENCES shared_kpis
+);
+CREATE TABLE shared_kpis (
+  id uuid PRIMARY KEY, pushed_by uuid REFERENCES users,
+  title text NOT NULL, target numeric, uom text, is_readonly boolean DEFAULT true
+);</pre>
+    </div>
+  </div>
+
+  <!-- Entra ID -->
+  <div class="card" style="margin-bottom:16px">
+    <div class="row-between" style="margin-bottom:14px">
+      <div class="row-start">
+        <span style="font-size:28px">🔷</span>
+        <div>
+          <div style="font-weight:700;font-size:15px">Microsoft Entra ID (Azure AD)</div>
+          <div style="font-size:12px;color:var(--muted)">Single Sign-On · Org hierarchy sync · Role mapping from AD groups</div>
+        </div>
+      </div>
+      ${STATE.ssoConnected?`<span class="badge teal">Connected</span>`:`<span class="badge slate">Not Connected</span>`}
+    </div>
+    <div class="grid-3" style="margin-bottom:16px">
+      <div class="goal-row" style="text-align:center">
+        <div style="font-size:20px;margin-bottom:6px">🔐</div>
+        <div style="font-size:12px;font-weight:600;margin-bottom:4px">SSO Login</div>
+        <div style="font-size:11px;color:var(--muted)">Employees & managers sign in via Microsoft account. No separate credentials needed.</div>
+      </div>
+      <div class="goal-row" style="text-align:center">
+        <div style="font-size:20px;margin-bottom:6px">🏢</div>
+        <div style="font-size:12px;font-weight:600;margin-bottom:4px">Org Hierarchy Sync</div>
+        <div style="font-size:11px;color:var(--muted)">Reporting lines derived from Azure AD manager attribute. Auto-refreshed nightly.</div>
+      </div>
+      <div class="goal-row" style="text-align:center">
+        <div style="font-size:20px;margin-bottom:6px">👥</div>
+        <div style="font-size:12px;font-weight:600;margin-bottom:4px">Role Mapping</div>
+        <div style="font-size:11px;color:var(--muted)">GoalQuest roles (Employee/Manager/Admin) mapped from Azure AD group membership.</div>
+      </div>
+    </div>
+    ${STATE.ssoConnected?`
+    <div class="alert success" style="margin-bottom:12px">✓ Entra ID connected. SSO active for all users. Org sync running nightly at 02:00 IST.</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:12px">Tenant: <strong style="color:var(--text)">atomquest.onmicrosoft.com</strong> &nbsp;·&nbsp; Client ID: <strong style="color:var(--text)">gq-app-****-****</strong> &nbsp;·&nbsp; Last sync: Today 08:00 AM</div>
+    <button class="btn danger sm" id="disconnect-sso">Disconnect Entra ID</button>`:
+    `<button class="ms-btn" id="connect-sso" style="display:inline-flex">
+      <svg viewBox="0 0 21 21" xmlns="http://www.w3.org/2000/svg" width="18" height="18"><rect x="1" y="1" width="9" height="9" fill="#f25022"/><rect x="11" y="1" width="9" height="9" fill="#7fba00"/><rect x="1" y="11" width="9" height="9" fill="#00a4ef"/><rect x="11" y="11" width="9" height="9" fill="#ffb900"/></svg>
+      Connect with Microsoft Entra ID
+    </button>`}
+  </div>
+
+  <!-- Teams -->
+  <div class="card" style="margin-bottom:16px">
+    <div class="row-between" style="margin-bottom:14px">
+      <div class="row-start">
+        <span style="font-size:28px">🟣</span>
+        <div>
+          <div style="font-weight:700;font-size:15px">Microsoft Teams</div>
+          <div style="font-size:12px;color:var(--muted)">Bot notifications · Adaptive cards · Deep-link navigation</div>
+        </div>
+      </div>
+      ${STATE.teamsConnected?`<span class="badge purple">Connected</span>`:`<span class="badge slate">Not Connected</span>`}
+    </div>
+    <div class="grid-3" style="margin-bottom:16px">
+      <div class="goal-row" style="text-align:center">
+        <div style="font-size:20px;margin-bottom:6px">📬</div>
+        <div style="font-size:12px;font-weight:600;margin-bottom:4px">Adaptive Cards</div>
+        <div style="font-size:11px;color:var(--muted)">Rich notification cards in Teams for submissions, approvals, returns, and check-in reminders.</div>
+      </div>
+      <div class="goal-row" style="text-align:center">
+        <div style="font-size:20px;margin-bottom:6px">🤖</div>
+        <div style="font-size:12px;font-weight:600;margin-bottom:4px">GoalQuest Bot</div>
+        <div style="font-size:11px;color:var(--muted)">Bot sends proactive messages to managers when team members submit or update goals.</div>
+      </div>
+      <div class="goal-row" style="text-align:center">
+        <div style="font-size:20px;margin-bottom:6px">🔗</div>
+        <div style="font-size:12px;font-weight:600;margin-bottom:4px">Deep Links</div>
+        <div style="font-size:11px;color:var(--muted)">Tap a notification to navigate directly to the relevant goal sheet or approval queue.</div>
+      </div>
+    </div>
+    ${STATE.teamsConnected?`
+    <div class="alert" style="margin-bottom:12px;background:rgba(98,100,167,.1);border-color:rgba(98,100,167,.3);color:#9b9dff">🟣 Teams bot active. Adaptive card notifications enabled. Deep links configured.</div>
+    <div style="margin-bottom:12px">
+      <div style="font-size:12px;font-weight:600;margin-bottom:8px;color:var(--text)">Notification Events</div>
+      ${[
+        {event:'Goal Sheet Submitted',key:'submission',icon:'📋'},
+        {event:'Goal Sheet Approved / Returned',key:'approval',icon:'✓'},
+        {event:'Check-in Reminder',key:'checkin',icon:'🔔'},
+        {event:'Escalation Alert',key:'escalation',icon:'⚡'},
+      ].map(ev=>`<div class="row-between" style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,.04)">
+        <div style="font-size:12px">${ev.icon} &nbsp;${ev.event}</div>
+        <label class="toggle"><input type="checkbox" ${STATE.notifPrefs[ev.key]?'checked':''} data-toggle-notif="${ev.key}"/><span class="toggle-slider"></span></label>
+      </div>`).join('')}
+    </div>
+    <button class="btn danger sm" id="disconnect-teams">Disconnect Teams</button>`:
+    `<button class="btn teams-btn" id="connect-teams">🟣 Connect Microsoft Teams</button>`}
+  </div>
+
+  <!-- Email config -->
+  <div class="card">
+    <div class="row-between" style="margin-bottom:14px">
+      <div class="row-start">
+        <span style="font-size:28px">📧</span>
+        <div>
+          <div style="font-weight:700;font-size:15px">Email Notifications</div>
+          <div style="font-size:12px;color:var(--muted)">Automated emails for key lifecycle events</div>
+        </div>
+      </div>
+      <span class="badge green">Active</span>
+    </div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:12px">Email notifications are always active and sent via the configured SMTP relay. Events below trigger emails to the relevant employee, manager, or admin.</div>
+    <div class="grid-2">
+      ${[
+        {ev:'Goal Sheet Submitted',to:'Manager',trigger:'Employee submits goals for approval'},
+        {ev:'Goal Sheet Approved',to:'Employee',trigger:'Manager approves the goal sheet'},
+        {ev:'Goal Sheet Returned',to:'Employee',trigger:'Manager returns goals for rework'},
+        {ev:'Check-in Reminder',to:'Employee',trigger:'Quarterly check-in window opens'},
+        {ev:'Escalation Triggered',to:'Manager / HR',trigger:'Overdue action rule fires'},
+        {ev:'Goal Sheet Unlocked',to:'Employee',trigger:'HR admin unlocks an approved sheet'},
+      ].map(e=>`<div style="padding:10px 12px;background:rgba(255,255,255,.02);border:1px solid var(--border);border-radius:8px">
+        <div style="font-size:12px;font-weight:600;margin-bottom:3px">📧 ${e.ev}</div>
+        <div style="font-size:11px;color:var(--muted)">To: <strong style="color:var(--text)">${e.to}</strong> &nbsp;·&nbsp; ${e.trigger}</div>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function renderAudit(){
+  const approved=STATE.sheets.filter(s=>s.status==='approved');
+  return`
+  <div class="row-between" style="margin-bottom:20px">
+    <h1 class="page-title">Audit Log</h1>
+    <span style="font-size:12px;color:var(--muted)">${STATE.audit.length} entries</span>
+  </div>
+  ${approved.length?`<div class="card" style="margin-bottom:20px">
+    <div class="section-title">Admin Actions — Unlock Approved Goals</div>
+    ${approved.map(s=>{
+      const emp=USERS.find(u=>u.id===s.employeeId);
+      return`<div class="row-between" style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,.04)">
+        <div style="font-size:13px;font-weight:600">${emp?.name} <span style="color:var(--muted);font-weight:400;font-size:11px">— ${s.goals.length} goals, approved ${s.approvedAt}</span></div>
+        <button class="btn amber-btn xs" data-unlock="${s.id}">Unlock for Editing</button>
+      </div>`;
+    }).join('')}
+  </div>`:''}
+  <div class="stack-sm">
+  ${STATE.audit.map(e=>`<div class="audit-row">
+    ${avatar(USERS.find(u=>u.id===e.uid)||{avatar:'?',role:'employee'},'sm')}
+    <div style="flex:1;min-width:0">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:2px">
+        <span style="font-weight:600;font-size:13px">${e.action}</span>
+        ${badge(e.uname,'slate')}
+      </div>
+      <div style="font-size:11px;color:var(--muted)">${e.detail}</div>
+    </div>
+    <div class="audit-ts">${e.ts}</div>
+  </div>`).join('')}
+  </div>`;
+}
+
+// ─── Events ───────────────────────────────────────────────────────────────────
+function attachEvents(){
+  // SSO simulation
+  document.getElementById('sso-btn')?.addEventListener('click',()=>{
+    toast('Redirecting to Microsoft Entra ID login...','info');
+    setTimeout(()=>{
+      STATE.ssoConnected=true;
+      STATE.user=USERS[0];STATE.tab='dashboard';STATE.newGoals=[];
+      toast('✓ Signed in via Microsoft Entra ID (SSO)','success');
+      render();
+    },1200);
+  });
+
+  document.querySelectorAll('[data-login]').forEach(el=>el.addEventListener('click',()=>{
+    STATE.user=USERS.find(u=>u.id===el.dataset.login);
+    STATE.tab='dashboard';STATE.newGoals=[];
+    const s=mySheet(STATE.user?.id);
+    if(s&&(s.status==='draft'||s.status==='returned'))STATE.newGoals=[...s.goals];
+    render();
+  }));
+  document.getElementById('signout-btn')?.addEventListener('click',()=>{STATE.user=null;STATE.ssoConnected=false;STATE.teamsConnected=false;render()});
+
+  document.querySelectorAll('[data-tab]').forEach(el=>el.addEventListener('click',()=>{
+    STATE.tab=el.dataset.tab;STATE.editGoalId=null;STATE.actBuf={};STATE.stasBuf={};STATE.cmtBuf={};STATE.editInline={};
+    STATE.showNotifPanel=false;
+    if(el.dataset.tab==='create'){
+      const s=mySheet(STATE.user.id);
+      if(s&&(s.status==='draft'||s.status==='returned'))STATE.newGoals=[...s.goals];
+      else STATE.newGoals=[];
+      STATE.addingGoal=STATE.newGoals.length===0;
+    }
+    render();
+  }));
+
+  document.querySelectorAll('[data-atab]').forEach(el=>el.addEventListener('click',()=>{STATE.analyticsTab=el.dataset.atab;render()}));
+  document.querySelectorAll('[data-quarter]').forEach(el=>el.addEventListener('click',()=>{STATE.quarter=el.dataset.quarter;STATE.actBuf={};STATE.cmtBuf={};render()}));
+  document.querySelectorAll('[data-semp]').forEach(el=>el.addEventListener('click',()=>{STATE.selEmp=el.dataset.semp;STATE.cmtBuf={};render()}));
+
+  // Notification bell
+  document.getElementById('notif-bell-btn')?.addEventListener('click',(e)=>{
+    e.stopPropagation();STATE.showNotifPanel=!STATE.showNotifPanel;render();
+  });
+  document.getElementById('close-notif')?.addEventListener('click',()=>{STATE.showNotifPanel=false;render()});
+  document.getElementById('mark-all-read')?.addEventListener('click',()=>{
+    STATE.notifications.forEach(n=>{if(n.uid===STATE.user?.id)n.read=true;});render();
+  });
+  document.getElementById('mark-all-read-page')?.addEventListener('click',()=>{
+    STATE.notifications.forEach(n=>{if(n.uid===STATE.user?.id)n.read=true;});render();
+  });
+  document.querySelectorAll('[data-notif-id]').forEach(el=>el.addEventListener('click',()=>{
+    const n=STATE.notifications.find(x=>x.id===el.dataset.notifId);
+    if(n)n.read=true;
+    const link=el.dataset.notifLink;
+    if(link){STATE.showNotifPanel=false;STATE.tab=link;render();}
+    else render();
+  }));
+
+  // Integrations
+  document.getElementById('connect-sso')?.addEventListener('click',()=>{
+    STATE.ssoConnected=true;
+    addAudit('u6','Entra ID Connected','system','Microsoft Entra ID SSO integration activated');
+    toast('✓ Microsoft Entra ID connected!','success');render();
+  });
+  document.getElementById('disconnect-sso')?.addEventListener('click',()=>{
+    STATE.ssoConnected=false;toast('Entra ID disconnected','warn');render();
+  });
+  document.getElementById('connect-teams')?.addEventListener('click',()=>{
+    STATE.teamsConnected=true;
+    addAudit('u6','Teams Bot Connected','system','Microsoft Teams adaptive card notifications activated');
+    toast('🟣 Microsoft Teams connected!','teams');
+    // Send a test notification
+    sendTeamsNotif('u6','Teams Bot Active','GoalQuest bot has been installed. You will now receive adaptive card notifications.','dashboard');
+    render();
+  });
+  document.getElementById('disconnect-teams')?.addEventListener('click',()=>{
+    STATE.teamsConnected=false;toast('Teams disconnected','warn');render();
+  });
+
+  // Notification toggles
+  document.querySelectorAll('[data-toggle-notif]').forEach(el=>el.addEventListener('change',()=>{
+    STATE.notifPrefs[el.dataset.toggleNotif]=el.checked;
+  }));
+
+  // Escalation rule toggles
+  document.querySelectorAll('[data-toggle-rule]').forEach(el=>el.addEventListener('change',()=>{
+    const rule=STATE.escRules.find(r=>r.id===el.dataset.toggleRule);
+    if(rule){rule.active=el.checked;toast(rule.active?`✓ Rule "${rule.name}" enabled`:`Rule "${rule.name}" disabled`,rule.active?'success':'warn');}
+  }));
+
+  // Escalation fire simulation
+  document.querySelectorAll('[data-fire-esc]').forEach(el=>el.addEventListener('click',()=>{
+    const ruleId=el.dataset.fireEsc;const rule=STATE.escRules.find(r=>r.id===ruleId);
+    if(!rule){return}
+    const emp=USERS.find(u=>u.role==='employee');
+    triggerEscalation(ruleId,emp.id,`Simulated: ${rule.name} — ${emp.name} exceeded ${rule.days}-day threshold`);
+    toast(`⚡ Escalation triggered: ${rule.name}`,'warn');render();
+  }));
+  document.querySelectorAll('[data-resolve-esc]').forEach(el=>el.addEventListener('click',()=>{
+    const e=STATE.escLog.find(x=>x.id===el.dataset.resolveEsc);
+    if(e){e.status='resolved';addAudit('u6','Escalation Resolved',e.id,`Marked resolved by HR Admin`);}
+    toast('✓ Escalation resolved','success');render();
+  }));
+
+  // Submit sheet
+  document.getElementById('submit-sheet')?.addEventListener('click',()=>{
+    const s=mySheet(STATE.user.id);if(!s)return;
+    const tw=totalWeight(s.goals);
+    if(tw!==100){toast('⚠ Total weightage must equal 100% (currently '+tw+'%)','warn');return}
+    if(s.goals.some(g=>g.weightage<10)){toast('⚠ Each goal must have at least 10% weightage','warn');return}
+    s.status='submitted';s.submittedAt=new Date().toISOString().slice(0,10);
+    addAudit(STATE.user.id,'Goal Sheet Submitted',s.id,`Submitted ${s.goals.length} goals for manager approval`);
+    // Send Teams + email notification to manager
+    const mgr=USERS.find(u=>u.id===STATE.user.managerId);
+    if(mgr){
+      sendTeamsNotif(mgr.id,`Goal Sheet Submitted — ${STATE.user.name}`,`${STATE.user.name} submitted ${s.goals.length} goals for your approval. Review and approve in GoalQuest.`,'approvals');
+      sendEmailNotif(mgr.id,'Goal Sheet Submitted for Approval',`${STATE.user.name} has submitted their goal sheet for Cycle ${CYCLE}. Please review and approve.`,'approvals');
+    }
+    toast('✓ Goal sheet submitted! Manager notified via Teams & email.');
+    STATE.tab='dashboard';render();
+  });
+
+  // Create page
+  document.getElementById('start-adding')?.addEventListener('click',()=>{STATE.addingGoal=true;render()});
+  document.getElementById('cancel-add')?.addEventListener('click',()=>{STATE.addingGoal=false;render()});
+  document.getElementById('add-goal-btn')?.addEventListener('click',()=>{
+    const title=document.getElementById('nf-title')?.value.trim();
+    const thrust=document.getElementById('nf-thrust')?.value;
+    const uom=document.getElementById('nf-uom')?.value;
+    const target=document.getElementById('nf-target')?.value;
+    const weightage=parseInt(document.getElementById('nf-weight')?.value)||10;
+    const desc=document.getElementById('nf-desc')?.value.trim();
+    if(!title){toast('Goal title is required','warn');return}
+    if(!target){toast('Target is required','warn');return}
+    if(weightage<10){toast('Minimum weightage is 10%','warn');return}
+    if(STATE.newGoals.length>=8){toast('Maximum 8 goals allowed','warn');return}
+    STATE.newGoals.push({id:gid(),thrust,title,desc,uom,target:uom==='timeline'?target:parseFloat(target),weightage,gstatus:'Not Started',acts:{Q1:null,Q2:null,Q3:null,Q4:null},comments:{}});
+    STATE.addingGoal=false;render();
+  });
+  document.querySelectorAll('[data-remove-new]').forEach(el=>el.addEventListener('click',()=>{
+    STATE.newGoals=STATE.newGoals.filter(g=>g.id!==el.dataset.removeNew);render();
+  }));
+  document.getElementById('save-draft')?.addEventListener('click',()=>{
+    if(!STATE.newGoals.length){toast('Add at least one goal','warn');return}
+    const s=mySheet(STATE.user.id);
+    if(s){s.goals=[...STATE.newGoals];s.status='draft';}
+    else STATE.sheets.push({id:gid(),employeeId:STATE.user.id,cycle:CYCLE,status:'draft',submittedAt:null,approvedAt:null,goals:[...STATE.newGoals]});
+    addAudit(STATE.user.id,'Goal Sheet Saved (Draft)',mySheet(STATE.user.id)?.id||'new',`Saved ${STATE.newGoals.length} goals as draft`);
+    toast('✓ Draft saved!');STATE.tab='my-goals';render();
+  });
+
+  // Edit goal
+  document.querySelectorAll('[data-edit]').forEach(el=>el.addEventListener('click',()=>{
+    const s=STATE.sheets.find(x=>x.id===el.dataset.sid);
+    const g=s?.goals?.find(x=>x.id===el.dataset.edit);
+    if(g){STATE.editGoalId=el.dataset.edit;STATE.editBuf={...g};render();}
+  }));
+  document.getElementById('cancel-edit')?.addEventListener('click',()=>{STATE.editGoalId=null;render()});
+  document.querySelectorAll('[data-save-edit]').forEach(el=>el.addEventListener('click',()=>{
+    const title=document.getElementById('ef-title')?.value.trim();
+    const thrust=document.getElementById('ef-thrust')?.value;
+    const uom=document.getElementById('ef-uom')?.value;
+    const target=document.getElementById('ef-target')?.value;
+    const weightage=parseInt(document.getElementById('ef-weight')?.value)||10;
+    const desc=document.getElementById('ef-desc')?.value;
+    if(weightage<10){toast('Min weightage is 10%','warn');return}
+    const s=STATE.sheets.find(x=>x.id===el.dataset.sid);
+    if(s)s.goals=s.goals.map(g=>g.id===el.dataset.saveEdit?{...g,title,thrust,uom,target:uom==='timeline'?target:parseFloat(target),weightage,desc}:g);
+    STATE.editGoalId=null;toast('✓ Goal updated!');render();
+  }));
+  document.querySelectorAll('[data-del]').forEach(el=>el.addEventListener('click',()=>{
+    const s=STATE.sheets.find(x=>x.id===el.dataset.sid);
+    if(s)s.goals=s.goals.filter(g=>g.id!==el.dataset.del);render();
+  }));
+
+  // Employee checkin
+  document.querySelectorAll('.act-input').forEach(inp=>inp.addEventListener('change',()=>{
+    STATE.actBuf[inp.dataset.goal]=inp.type==='date'?inp.value:parseFloat(inp.value);render();
+  }));
+  document.querySelectorAll('.status-sel').forEach(sel=>sel.addEventListener('change',()=>{
+    STATE.stasBuf[sel.dataset.goal]=sel.value;render();
+  }));
+  document.getElementById('save-checkin')?.addEventListener('click',()=>{
+    const s=mySheet(STATE.user.id);const q=STATE.quarter;if(!s)return;
+    s.goals=s.goals.map(g=>{
+      const a=STATE.actBuf[g.id];
+      return{...g,acts:{...g.acts,[q]:a!==undefined?a:g.acts[q]},gstatus:STATE.stasBuf[g.id]||g.gstatus};
+    });
+    addAudit(STATE.user.id,'Check-in Saved ('+q+')',s.id,`Logged ${q} achievements for ${s.goals.length} goals`);
+    toast('✓ '+q+' achievements saved!');STATE.actBuf={};STATE.stasBuf={};render();
+  });
+
+  // Manager approvals
+  document.querySelectorAll('[data-approve-sheet]').forEach(el=>el.addEventListener('click',()=>{
+    const s=STATE.sheets.find(x=>x.id===el.dataset.approveSheet);
+    if(s){s.status='approved';s.approvedAt=new Date().toISOString().slice(0,10);}
+    addAudit(STATE.user.id,'Goal Sheet Approved',el.dataset.approveSheet,'All goals approved and locked');
+    const emp=USERS.find(u=>u.id===s?.employeeId);
+    if(emp){
+      sendEmailNotif(emp.id,'Your Goal Sheet Has Been Approved ✓',`Your goal sheet for Cycle ${CYCLE} has been approved by ${STATE.user.name}. Goals are now locked.`,'my-goals');
+      sendTeamsNotif(emp.id,'Goal Sheet Approved ✓',`${STATE.user.name} approved your goal sheet. Goals are now locked for Cycle ${CYCLE}.`,'my-goals');
+    }
+    toast('✓ Goal sheet approved and locked!');render();
+  }));
+  document.querySelectorAll('[data-return-sheet]').forEach(el=>el.addEventListener('click',()=>{
+    const note=STATE.returnNote[el.dataset.returnSheet]||'Returned for rework';
+    const s=STATE.sheets.find(x=>x.id===el.dataset.returnSheet);
+    if(s)s.status='returned';
+    addAudit(STATE.user.id,'Goal Sheet Returned',el.dataset.returnSheet,note);
+    const emp=USERS.find(u=>u.id===s?.employeeId);
+    if(emp){
+      sendEmailNotif(emp.id,'Goal Sheet Returned for Rework',`Your goal sheet was returned by ${STATE.user.name}. Reason: ${note}`,'my-goals');
+      sendTeamsNotif(emp.id,'Goal Sheet Returned','Your goal sheet needs revision. Please review the feedback and resubmit.','my-goals');
+    }
+    delete STATE.returnNote[el.dataset.returnSheet];
+    toast('Sheet returned to employee.','warn');render();
+  }));
+  document.querySelectorAll('.return-note').forEach(inp=>inp.addEventListener('input',()=>{STATE.returnNote[inp.dataset.sid]=inp.value}));
+  document.querySelectorAll('[data-il-edit]').forEach(el=>el.addEventListener('click',()=>{STATE.editInline[el.dataset.ilEdit]=true;render()}));
+  document.querySelectorAll('[data-il-cancel]').forEach(el=>el.addEventListener('click',()=>{delete STATE.editInline[el.dataset.ilCancel];render()}));
+  document.querySelectorAll('[data-il-save]').forEach(el=>el.addEventListener('click',()=>{
+    const newTarget=parseFloat(document.getElementById('il-target-'+el.dataset.ilSave)?.value);
+    const newWeight=parseInt(document.getElementById('il-weight-'+el.dataset.ilSave)?.value)||10;
+    const newStatus=document.getElementById('il-status-'+el.dataset.ilSave)?.value;
+    const s=STATE.sheets.find(x=>x.id===el.dataset.sid);
+    if(s)s.goals=s.goals.map(g=>g.id===el.dataset.ilSave?{...g,target:newTarget||g.target,weightage:newWeight,gstatus:newStatus}:g);
+    delete STATE.editInline[el.dataset.ilSave];
+    addAudit(STATE.user.id,'Goal Edited (Inline by Manager)',el.dataset.sid,'Modified target/weightage for goal '+el.dataset.ilSave);
+    toast('✓ Goal updated!');render();
+  }));
+
+  // Manager check-in comments
+  document.querySelectorAll('.cmt-area').forEach(ta=>ta.addEventListener('input',()=>{
+    STATE.cmtBuf[ta.dataset.goal+'_'+ta.dataset.quarter]=ta.value;
+  }));
+  document.querySelectorAll('[data-save-cmt]').forEach(el=>el.addEventListener('click',()=>{
+    const key=el.dataset.saveCmt+'_'+el.dataset.quarter;
+    const cmt=STATE.cmtBuf[key];
+    if(cmt===undefined){toast('No changes to save','warn');return}
+    const s=STATE.sheets.find(x=>x.id===el.dataset.sid);
+    if(s)s.goals=s.goals.map(g=>g.id===el.dataset.saveCmt?{...g,comments:{...g.comments,[el.dataset.quarter]:cmt}}:g);
+    addAudit(STATE.user.id,'Check-in Comment Saved ('+el.dataset.quarter+')',el.dataset.sid,'Added check-in comment for goal');
+    toast('✓ Comment saved!');render();
+  }));
+
+  // Admin unlock
+  document.querySelectorAll('[data-unlock]').forEach(el=>el.addEventListener('click',()=>{
+    const s=STATE.sheets.find(x=>x.id===el.dataset.unlock);
+    if(s){s.status='draft';s.approvedAt=null;}
+    addAudit(STATE.user.id,'Goal Sheet Unlocked (Admin Override)',el.dataset.unlock,'Goals unlocked for editing by HR Admin');
+    const emp=USERS.find(u=>u.id===s?.employeeId);
+    if(emp)sendEmailNotif(emp.id,'Goal Sheet Unlocked','Your goal sheet has been unlocked by HR Admin for editing.','my-goals');
+    toast('Sheet unlocked for editing.','warn');render();
+  }));
+
+
+  // Backend selector
+  document.getElementById('use-supabase')?.addEventListener('click',()=>{
+    STATE.backendMode='supabase';document.getElementById('backend-mode-label').textContent='Supabase (PostgreSQL)';
+    toast('Supabase backend selected — see docs/BACKEND_SETUP.md to wire credentials','info');
+  });
+  document.getElementById('use-firebase')?.addEventListener('click',()=>{
+    STATE.backendMode='firebase';document.getElementById('backend-mode-label').textContent='Firebase (Firestore)';
+    toast('Firebase backend selected — see docs/BACKEND_SETUP.md','info');
+  });
+  document.getElementById('use-appwrite')?.addEventListener('click',()=>{
+    STATE.backendMode='appwrite';document.getElementById('backend-mode-label').textContent='Appwrite (Self-hosted)';
+    toast('Appwrite backend selected — see docs/BACKEND_SETUP.md','info');
+  });
+
+  // Push KPI form — recipient checkboxes
+  document.querySelectorAll('.pf-recipient').forEach(cb=>cb.addEventListener('change',()=>{
+    const checked=[...document.querySelectorAll('.pf-recipient:checked')].map(x=>x.value);
+    STATE.pushForm.recipients=checked;
+  }));
+
+  // Push KPI submit
+  document.getElementById('push-kpi-btn')?.addEventListener('click',()=>{
+    const title=document.getElementById('pf-title')?.value.trim();
+    const thrust=document.getElementById('pf-thrust')?.value;
+    const uom=document.getElementById('pf-uom')?.value;
+    const target=document.getElementById('pf-target')?.value;
+    const desc=document.getElementById('pf-desc')?.value.trim();
+    const primary=document.getElementById('pf-primary')?.value;
+    const recipients=[...document.querySelectorAll('.pf-recipient:checked')].map(x=>x.value);
+    if(!title){toast('KPI title is required','warn');return}
+    if(!target){toast('Target is required','warn');return}
+    if(recipients.length===0){toast('Select at least one recipient','warn');return}
+    const weightages={};recipients.forEach(id=>{weightages[id]=20});
+    const kpi={id:gid(),sharedGoalId:gid(),title,thrust,uom,
+      target:uom==='timeline'?target:parseFloat(target),desc,
+      cycle:CYCLE,pushedBy:STATE.user.id,pushedAt:new Date().toISOString().slice(0,10),
+      dept:STATE.user.dept,recipients,primaryOwner:primary||recipients[0],
+      weightages,acts:{Q1:null,Q2:null,Q3:null,Q4:null},comments:{}};
+    STATE.sharedKpis.push(kpi);
+    DB.save('shared_kpis',kpi.id,kpi);
+    addAudit(STATE.user.id,'KPI Pushed to Team',kpi.id,`"${title}" pushed to ${recipients.length} recipient(s)`);
+    recipients.forEach(rid=>{
+      sendTeamsNotif(rid,'New Shared KPI: '+title,`${STATE.user.name} pushed a department KPI to your goal sheet. You can adjust your weightage.`,'shared-goals');
+      sendEmailNotif(rid,'Department KPI Pushed to Your Goals',`${STATE.user.name} has pushed "${title}" as a shared KPI for Cycle ${CYCLE}.`,'shared-goals');
+    });
+    STATE.pushForm={title:'',thrust:'Customer Success',uom:'min',target:'',desc:'',recipients:[]};
+    toast('✓ KPI pushed to '+recipients.length+' recipient(s)!');render();
+  });
+
+  // Edit recipient weightage
+  document.querySelectorAll('[data-edit-kpi-w]').forEach(el=>el.addEventListener('click',()=>{
+    STATE.editInline['kpi_'+el.dataset.editKpiW]=true;
+    STATE.editInlineBuf['kpi_w_'+el.dataset.editKpiW]=parseInt(el.dataset.kpiCur)||20;
+    render();
+  }));
+  document.querySelectorAll('[data-cancel-kpi-w]').forEach(el=>el.addEventListener('click',()=>{
+    delete STATE.editInline['kpi_'+el.dataset.cancelKpiW];render();
+  }));
+  document.querySelectorAll('[data-save-kpi-w]').forEach(el=>el.addEventListener('click',()=>{
+    const kpi=STATE.sharedKpis.find(k=>k.id===el.dataset.saveKpiW);
+    const newW=parseInt(document.getElementById('kpi-w-'+el.dataset.saveKpiW)?.value)||20;
+    if(newW<10){toast('Minimum weightage is 10%','warn');return}
+    if(kpi){kpi.weightages[STATE.user.id]=newW;DB.save('shared_kpis',kpi.id,kpi);}
+    delete STATE.editInline['kpi_'+el.dataset.saveKpiW];
+    toast('✓ Weightage updated to '+newW+'%');render();
+  }));
+  document.querySelectorAll('[data-kpi-w]').forEach(inp=>inp.addEventListener('input',()=>{
+    STATE.editInlineBuf['kpi_w_'+inp.dataset.kpiW]=parseInt(inp.value)||0;
+  }));
+
+  // Primary owner logs actual → syncs across all linked copies
+  document.querySelectorAll('.kpi-act-input').forEach(inp=>inp.addEventListener('change',()=>{
+    STATE.actBuf['kpi_'+inp.dataset.kpi]=inp.type==='date'?inp.value:parseFloat(inp.value);
+  }));
+  document.querySelectorAll('[data-save-kpi-act]').forEach(el=>el.addEventListener('click',()=>{
+    const kpi=STATE.sharedKpis.find(k=>k.id===el.dataset.saveKpiAct);
+    const q=STATE.quarter;
+    const val=STATE.actBuf['kpi_'+el.dataset.saveKpiAct];
+    if(val===undefined){toast('Enter an actual value first','warn');return}
+    if(kpi){
+      kpi.acts[q]=val;
+      DB.save('shared_kpis',kpi.id,kpi); // real-time sync via Supabase/Firebase/Appwrite
+      addAudit(STATE.user.id,'Shared KPI Actual Synced ('+q+')',kpi.id,'Actual synced across '+kpi.recipients.length+' recipients');
+    }
+    toast('✓ Actual synced across all '+kpi?.recipients.length+' linked sheets!');
+    delete STATE.actBuf['kpi_'+el.dataset.saveKpiAct];render();
+  }));
+
+
+  // CSV export
+  document.getElementById('export-csv')?.addEventListener('click',()=>{
+    const allGoals=STATE.sheets.flatMap(s=>s.goals?.map(g=>({...g,empId:s.employeeId}))||[]);
+    let csv='Employee,Dept,Goal Title,Thrust Area,UoM,Target,Q1 Actual,Q2 Actual,Q3 Actual,Q4 Actual,Q1 Score\n';
+    allGoals.forEach(g=>{
+      const sc=computeScore(g.uom,g.target,g.acts.Q1);
+      const dept=USERS.find(u=>u.id===g.empId)?.dept||'';
+      csv+=`"${getEmpName(g.empId)}","${dept}","${g.title}","${g.thrust}","${g.uom}","${g.target}","${g.acts.Q1??''}","${g.acts.Q2??''}","${g.acts.Q3??''}","${g.acts.Q4??''}","${sc!==null?sc+'%':''}"\n`;
+    });
+    const blob=new Blob([csv],{type:'text/csv'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='GoalQuest_Report.csv';a.click();
+    toast('✓ CSV exported!');
+  });
+
+  // Close notif panel on outside click
+  document.addEventListener('click',(e)=>{
+    if(STATE.showNotifPanel&&!e.target.closest('#notif-panel')&&!e.target.closest('#notif-bell-btn')){
+      STATE.showNotifPanel=false;render();
+    }
+  },{once:true});
+}
+
+render();
+</script>
+</body>
+</html>
