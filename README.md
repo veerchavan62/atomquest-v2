@@ -175,7 +175,7 @@ client.subscribe(`databases.*.collections.shared_kpis.documents`, syncKpiActuals
 
 ## Tech Stack
 
-| Layer | Technology | Cost |
+| Layer | Technology | 
 |-------|-----------|------|
 | Frontend | Vanilla JS SPA, DM Sans, JetBrains Mono | 
 | Hosting | GitHub Pages / Netlify Free / Vercel Free | 
